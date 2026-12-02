@@ -1,0 +1,13 @@
+# Data (too large for git; regenerate with scripts/download_hupd.sh, scripts/build_p1.py, scripts/fetch_patex_bq.py)
+/data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+*.swp
