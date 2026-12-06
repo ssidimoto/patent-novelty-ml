@@ -1,0 +1,2 @@
+source,families,multi_member_families,apps_in_multi_member,dropped_family_conflicts
+identical normalised abstract (>= 100 chars) + abstract TF-IDF cosine >= 0.9,26566,238,606,19

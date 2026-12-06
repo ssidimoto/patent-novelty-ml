@@ -1,0 +1,9 @@
+ipc_main,with_ctnf_2011,with_ctnf_2012,pct_102_among_art,pct_103only_among_art,pct_101_oa,pct_101_claim1,pct_us_cites,ok_size,ok_not_degenerate,ok_101_oa,ok_101_claim1,ok_us_cites
+A61B,4882,4967,66.9,33.1,12.5,6.0,97.1,True,True,False,True,True
+A61K,7719,6694,59.0,41.0,7.5,4.0,77.7,True,True,True,True,True
+G06F,25835,27585,55.2,44.8,34.2,12.3,98.0,True,True,False,False,True
+G06Q,4876,5972,47.3,52.7,61.0,44.3,98.7,True,True,False,False,True
+H01L,10802,10796,58.7,41.3,0.8,0.4,95.7,True,True,True,True,True
+H04L,3613,4754,42.8,57.2,25.2,6.4,98.1,False,True,False,True,True
+H04N,6737,6432,54.3,45.7,19.5,3.4,96.6,True,True,False,True,True
+H04W,6213,7823,49.3,50.7,17.2,3.0,97.0,True,True,False,True,True

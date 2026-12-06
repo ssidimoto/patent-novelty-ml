@@ -1,0 +1,10 @@
+step,n,n_train,n_val,n_test
+slice applications,26915,15965,3320,7630.0
+with a non-final rejection (CTNF) in Lu et al.,23866,13905,3027,6934.0
+not two CTNFs on the earliest date,23804,13895,3018,6891.0
+no final rejection before the first CTNF,23730,13853,3004,6873.0
+first CTNF not before filing,23730,13853,3004,6873.0
+claim 1 not cancelled in the publication,22309,13060,2797,6452.0
+claim 1 not cancelled at the first CTNF,22087,12928,2774,6385.0
+claim 1 text found in the publication,22054,12907,2771,6376.0
+core contrast: §102 or §103 only (train + val only),14250,11699,2551,
