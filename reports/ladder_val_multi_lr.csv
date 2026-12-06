@@ -1,0 +1,2 @@
+rung,C,features,fixed_effects,n,base_rate,auroc,auprc,log_loss,brier,auprc_lift,auroc_ci_low,auroc_ci_high,n_examiners
+M0,10.0,"claim1_words,n_claims,n_indep_claims,n_codes,small_entity,foreign_priority","ipc_main,art_unit_fe,half_year",1082,0.9519,0.6019,0.9622,0.1987,0.0458,1.0108,0.4997,0.6935,453
