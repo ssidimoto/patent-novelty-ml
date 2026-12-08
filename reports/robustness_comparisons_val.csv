@@ -1,17 +1,17 @@
 comparison,primary,metric_a,metric_b,delta,ci_low,ci_high,p_value,n_boot_used,n_skipped,n_clusters,variant
-M6 vs M0,False,0.6806,0.6743,0.0063,-0.0008,0.0142,0.0819,1000,0,690,temporal split (reference)
-M6 vs R6-a,False,0.6806,0.6337,0.0469,0.0291,0.0639,0.002,1000,0,690,temporal split (reference)
-M6 vs M0,False,0.6524,0.6028,0.0496,0.0298,0.0706,0.002,1000,0,690,no fixed effects (claim scope only in M0)
-M6 vs R6-a,False,0.6524,0.6337,0.0187,0.0095,0.0281,0.002,1000,0,690,no fixed effects (claim scope only in M0)
-M6 vs M0,False,0.6713,0.6649,0.0064,-0.0027,0.0157,0.1598,1000,0,690,art unit x half-year interaction fixed effects
-M6 vs R6-a,False,0.6713,0.6337,0.0376,0.0237,0.05,0.002,1000,0,690,art unit x half-year interaction fixed effects
-M6 vs M0,False,0.6821,0.678,0.0041,-0.0031,0.011,0.2018,1000,0,923,random family-grouped split
-M6 vs R6-a,False,0.6821,0.6428,0.0393,0.0252,0.0542,0.002,1000,0,923,random family-grouped split
-M6 vs M0,False,0.6867,0.6814,0.0053,-0.0013,0.0119,0.1339,1000,0,636,drop flagged office actions
-M6 vs R6-a,False,0.6867,0.6375,0.0491,0.0292,0.0682,0.002,1000,0,636,drop flagged office actions
-M6 vs M0,False,0.6712,0.6619,0.0093,0.0026,0.016,0.008,1000,0,708,application-level labels
-M6 vs R6-a,False,0.6712,0.6332,0.038,0.0173,0.0568,0.002,1000,0,708,application-level labels
-M6 vs M0,False,0.6758,0.6657,0.0101,-0.0033,0.025,0.1558,1000,0,280,A61B only
-M6 vs R6-a,False,0.6758,0.6259,0.0499,0.0174,0.0782,0.004,1000,0,280,A61B only
-M6 vs M0,False,0.6372,0.6324,0.0048,-0.0029,0.0119,0.2078,1000,0,410,H04W only
-M6 vs R6-a,False,0.6372,0.5902,0.047,0.0193,0.0773,0.004,1000,0,410,H04W only
+M6 vs M0,False,0.6798,0.6742,0.0056,-0.0009,0.0124,0.1079,1000,0,687,temporal split (reference)
+M6 vs R6-a,False,0.6798,0.6331,0.0467,0.0257,0.0657,0.002,1000,0,687,temporal split (reference)
+M6 vs M0,False,0.6574,0.604,0.0533,0.0332,0.0753,0.002,1000,0,687,no fixed effects (claim scope only in M0)
+M6 vs R6-a,False,0.6574,0.6331,0.0243,0.0128,0.0351,0.002,1000,0,687,no fixed effects (claim scope only in M0)
+M6 vs M0,False,0.6713,0.6654,0.0059,-0.0027,0.0144,0.1578,1000,0,687,art unit x half-year interaction fixed effects
+M6 vs R6-a,False,0.6713,0.6331,0.0382,0.0229,0.052,0.002,1000,0,687,art unit x half-year interaction fixed effects
+M6 vs M0,False,0.6855,0.6871,-0.0016,-0.0091,0.0055,0.6733,1000,0,904,random family-grouped split
+M6 vs R6-a,False,0.6855,0.6326,0.0529,0.0376,0.0678,0.002,1000,0,904,random family-grouped split
+M6 vs M0,False,0.6863,0.6812,0.0051,-0.0012,0.0114,0.1079,1000,0,634,drop flagged office actions
+M6 vs R6-a,False,0.6863,0.6388,0.0476,0.0255,0.0674,0.002,1000,0,634,drop flagged office actions
+M6 vs M0,False,0.6711,0.6616,0.0095,0.0022,0.0164,0.016,1000,0,705,application-level labels
+M6 vs R6-a,False,0.6711,0.6343,0.0368,0.0159,0.0568,0.002,1000,0,705,application-level labels
+M6 vs M0,False,0.6761,0.666,0.0101,-0.0033,0.0255,0.1638,1000,0,280,A61B only
+M6 vs R6-a,False,0.6761,0.6279,0.0483,0.0157,0.0765,0.004,1000,0,280,A61B only
+M6 vs M0,False,0.6336,0.6297,0.0039,-0.0047,0.0129,0.3497,1000,0,407,H04W only
+M6 vs R6-a,False,0.6336,0.5908,0.0428,0.0139,0.071,0.002,1000,0,407,H04W only

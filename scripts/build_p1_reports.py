@@ -123,7 +123,7 @@ def schemas(meta):
     t = pd.read_parquet(INTERIM / "hupd_text.parquet").head(50)
     block("HUPD per-application JSON (fields kept in `data/interim/hupd_text.parquet`)", t,
           "`description_head` = first 3,000 characters of `full_description`.")
-    for f, note in [(PROCESSED / "slice.parquet", "Contract §2.1 + extras: examiner_key, claim1_cancelled_in_pub, claims_parse_ok, pct_371_text."),
+    for f, note in [(PROCESSED / "slice.parquet", "Contract §2.1 + extras: examiner_key, claim1_cancelled_in_pub, claims_parse_ok, pct_371_text, art_unit_app (application-level art unit: PatEx application_data, HUPD fallback; use it, not art_unit, for any target whose rows may lack a CTNF in Lu)."),
                     (PROCESSED / "labels.parquet", "Contract §2.2, train + val only. Test rows: data/locked/labels_test.parquet."),
                     (EVAL / "oa_rows.parquet", "One row per office action x rejection row (train + val)."),
                     (EVAL / "citations.parquet", "One row per Lu citation row (train + val).")]:
@@ -131,19 +131,14 @@ def schemas(meta):
         if f.name == "labels.parquet":
             df = df.head(50)
         block(f"`{f.relative_to(ROOT)}` ({len(pd.read_parquet(f, columns=['app_id']))} rows)", df.head(50), note)
-    lines.extend(["## PatEx 2022 (expected; not yet downloaded)",
-                  "Headers checked in the official CSVs (data.uspto.gov, product ECOPAIR, 2022):",
-                  "- `application_data.csv`: application_number, filing_date, application_invention_type, examiner_full_name, "
-                  "examiner_art_unit, uspc_class, uspc_subclass, confirm_number, atty_docket_number, appl_status_desc, "
-                  "appl_status_date, file_location, file_location_date, earliest_pgpub_number, earliest_pgpub_date, "
-                  "wipo_pub_number, wipo_pub_date, patent_number, patent_issue_date, invention_title, small_entity_indicator, aia_first_to_file",
-                  "- `continuity_parents.csv`: application_number, parent_application_number, parent_filing_date, continuation_type "
-                  "(PRO, CON, NST, CIP, DIV, REI, REX, ?, SER, SUB)",
-                  "- `continuity_children.csv`: application_number, child_application_number, child_filing_date",
-                  "- `foreign_priority.csv`: application_number, foreign_parent_id, foreign_parent_date, parent_country",
-                  "- `transactions.csv`: application_number, event_code, recorded_date",
-                  "- `event_codes.csv`: event_cd, event_desc (2022; earlier releases: event_code, description)",
-                  "", "Put them in `data/raw/patex/`; `scripts/build_p1.py` picks up continuity and foreign priority automatically."])
+    lines.extend(["## PatEx (BigQuery `patents-public-data.uspto_oce_pair`, 2017 snapshot)",
+                  "Rows of our population only (`scripts/fetch_patex_bq.py`; provenance in `data/raw/patex/SOURCE.md`). "
+                  "Columns and row counts only: the files include test-split applications.", ""])
+    for f in sorted((RAW / "patex").glob("*.csv")):
+        n = con.sql(f"SELECT count(*) FROM read_csv('{f}', all_varchar=true, header=true)").fetchall()[0][0]
+        cols = con.sql(f"SELECT * FROM read_csv('{f}', all_varchar=true, header=true) LIMIT 0").df().columns
+        lines.append(f"- `{f.name}` ({n:,} rows): " + ", ".join(cols))
+    lines.append("")
     (NOTES / "schemas.md").write_text("\n".join(lines) + "\n")
     log("notes/schemas.md written")
 

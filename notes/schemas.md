@@ -112,8 +112,8 @@ Read with DuckDB, `all_varchar=true` (ifw_number mixes formats).
 | `inventor_list` | str | [{"inventor_name_last": "Song", "inventor_name_first": "Yang |
 | `description_head` | str | TECHNICAL FIELD The invention relates to the suppression of  |
 
-## `data/processed/slice.parquet` (26915 rows)
-Contract §2.1 + extras: examiner_key, claim1_cancelled_in_pub, claims_parse_ok, pct_371_text.
+## `data/processed/slice.parquet` (26810 rows)
+Contract §2.1 + extras: examiner_key, claim1_cancelled_in_pub, claims_parse_ok, pct_371_text, art_unit_app (application-level art unit: PatEx application_data, HUPD fallback; use it, not art_unit, for any target whose rows may lack a CTNF in Lu).
 
 | column | dtype | example |
 |---|---|---|
@@ -138,15 +138,16 @@ Contract §2.1 + extras: examiner_key, claim1_cancelled_in_pub, claims_parse_ok,
 | `n_codes` | Int64 | 5 |
 | `small_entity` | Float64 | 0.0 |
 | `foreign_priority` | Float64 | 0.0 |
-| `pct_371` | Float64 |  |
+| `pct_371` | Float64 | 1.0 |
 | `pgpub_number` | str | 20120101874 |
 | `patent_number` | str | 9339190 |
 | `examiner_key` | str | BOCKELMAN, MARK |
 | `claim1_cancelled_in_pub` | bool | False |
 | `claims_parse_ok` | bool | True |
 | `pct_371_text` | int64 | 0 |
+| `art_unit_app` | string | 3766 |
 
-## `data/processed/labels.parquet` (15678 rows)
+## `data/processed/labels.parquet` (16678 rows)
 Contract §2.2, train + val only. Test rows: data/locked/labels_test.parquet.
 
 | column | dtype | example |
@@ -157,34 +158,39 @@ Contract §2.2, train + val only. Test rows: data/locked/labels_test.parquet.
 | `y103` | Int64 | 1 |
 | `y103_multi` | Int64 | 1 |
 | `granted` | Float64 | 1.0 |
-| `oa_flag_header_missing` | int32 | 0 |
-| `oa_flag_fp_missing` | int32 | 0 |
-| `oa_flag_fp_mismatch` | int32 | 0 |
-| `oa_flag_closing_missing` | int32 | 0 |
-| `y_faom3` | string |  |
+| `oa_flag_header_missing` | float64 | 0.0 |
+| `oa_flag_fp_missing` | float64 | 0.0 |
+| `oa_flag_fp_mismatch` | float64 | 0.0 |
+| `oa_flag_closing_missing` | float64 | 0.0 |
+| `y_faom3` | string | 102 |
 | `split` | str | train |
 | `y103_multi_lenient` | Int64 | 1 |
 | `y102_app` | Int64 | 1 |
 | `y103_app` | Int64 | 1 |
-| `oa_flag_any` | int64 | 0 |
-| `c1_listed` | bool | True |
-| `c1_112` | bool | True |
-| `c1_101` | bool | False |
-| `c1_dp` | bool | False |
-| `c1_allowed` | bool | False |
-| `c1_objected` | bool | False |
-| `c1_cancelled` | bool | False |
-| `oa_has_101` | int32 | 0 |
-| `cite103_eq1` | int32 | 0 |
-| `cite103_max` | int32 | 3 |
-| `n_ctnf_total` | int64 | 2 |
+| `oa_flag_any` | Int64 | 0 |
+| `c1_listed` | object | True |
+| `c1_112` | object | True |
+| `c1_101` | object | False |
+| `c1_dp` | object | False |
+| `c1_allowed` | object | False |
+| `c1_objected` | object | False |
+| `c1_cancelled` | object | False |
+| `oa_has_101` | float64 | 0.0 |
+| `cite103_eq1` | float64 | 0.0 |
+| `cite103_max` | float64 | 3.0 |
+| `n_ctnf_total` | float64 | 2.0 |
 | `ifw_number` | str | H7LTH08SPXXIFW4 |
 | `oa_flag_102_no_rows` | Int64 | 0 |
 | `oa_flag_103_no_rows` | Int64 | 0 |
 | `y102_h2` | Int64 | 1 |
 | `y103_h2` | Int64 | 1 |
+| `faom_type` | str | ctnf |
+| `faom_date` | datetime64[us] | 2012-09-20 |
+| `faom_mail_date` | datetime64[us] | 2012-10-01 |
+| `restriction_before_faom` | object | False |
+| `g1_status` | str | ok |
 
-## `data/eval_only/oa_rows.parquet` (95209 rows)
+## `data/eval_only/oa_rows.parquet` (95010 rows)
 One row per office action x rejection row (train + val).
 
 | column | dtype | example |
@@ -222,34 +228,34 @@ One row per office action x rejection row (train + val).
 | `mayo_in` | str | 0 |
 | `myriad_in` | str | 0 |
 
-## `data/eval_only/citations.parquet` (590043 rows)
+## `data/eval_only/citations.parquet` (588198 rows)
 One row per Lu citation row (train + val).
 
 | column | dtype | example |
 |---|---|---|
-| `app_id` | str | 13046349 |
+| `app_id` | str | 13083034 |
 | `split` | str | train |
-| `ifw_number` | str | HUJXM674PXXIFW4 |
+| `ifw_number` | str | HESY38LPPXXIFW4 |
 | `document_cd` | str | CTNF |
-| `mail_dt` | datetime64[us] | 2014-04-30 |
+| `mail_dt` | datetime64[us] | 2013-03-29 |
 | `is_first_ctnf` | bool | False |
-| `citation_raw` | str | 8260299 |
-| `cited_doc_id` | str | 8260299 |
-| `cited_kind` | str | patent |
-| `parsed` | str | 8260299 |
+| `citation_raw` | str | 20110286395 |
+| `cited_doc_id` | str | 20110286395 |
+| `cited_kind` | str | pgpub |
+| `parsed` | str | 20110286395 |
 | `form892` | int32 | 1 |
 | `form1449` | int32 | 0 |
 | `citation_in_oa` | int32 | 0 |
-| `action_type` | str | 102 |
-| `action_subtype` | str | e |
+| `action_type` | str | 103 |
+| `action_subtype` | str | a |
 
-## PatEx 2022 (expected; not yet downloaded)
-Headers checked in the official CSVs (data.uspto.gov, product ECOPAIR, 2022):
-- `application_data.csv`: application_number, filing_date, application_invention_type, examiner_full_name, examiner_art_unit, uspc_class, uspc_subclass, confirm_number, atty_docket_number, appl_status_desc, appl_status_date, file_location, file_location_date, earliest_pgpub_number, earliest_pgpub_date, wipo_pub_number, wipo_pub_date, patent_number, patent_issue_date, invention_title, small_entity_indicator, aia_first_to_file
-- `continuity_parents.csv`: application_number, parent_application_number, parent_filing_date, continuation_type (PRO, CON, NST, CIP, DIV, REI, REX, ?, SER, SUB)
-- `continuity_children.csv`: application_number, child_application_number, child_filing_date
-- `foreign_priority.csv`: application_number, foreign_parent_id, foreign_parent_date, parent_country
-- `transactions.csv`: application_number, event_code, recorded_date
-- `event_codes.csv`: event_cd, event_desc (2022; earlier releases: event_code, description)
+## PatEx (BigQuery `patents-public-data.uspto_oce_pair`, 2017 snapshot)
+Rows of our population only (`scripts/fetch_patex_bq.py`; provenance in `data/raw/patex/SOURCE.md`). Columns and row counts only: the files include test-split applications.
 
-Put them in `data/raw/patex/`; `scripts/build_p1.py` picks up continuity and foreign priority automatically.
+- `application_data.csv` (26,925 rows): application_number, filing_date, application_type, examiner_name_last, examiner_name_first, examiner_name_middle, examiner_id, examiner_art_unit, small_entity_indicator, aia_first_to_file, earliest_pgpub_number, patent_number, disposal_type, appl_status_code, appl_status_date, abandon_date, patent_issue_date
+- `continuity_parents.csv` (19,424 rows): application_number, parent_application_number, parent_filing_date, continuation_type
+- `event_codes.csv` (1,983 rows): event_code, event_description
+- `foreign_priority.csv` (11,372 rows): application_number, foreign_parent_id, foreign_parent_date, parent_country_code, parent_country
+- `status_codes.csv` (233 rows): appl_status_code, status_description
+- `transactions.csv` (1,396,432 rows): application_number, event_code, recorded_date, sequence_number, status_code
+

@@ -1,0 +1,4 @@
+rung,C,features,fixed_effects,n,base_rate,auroc,auprc,log_loss,brier,auprc_lift,auroc_ci_low,auroc_ci_high,n_examiners
+R6-a,1.0,r6_text_score,,2377,0.886,0.6688,0.9386,0.3348,0.0964,1.0594,0.6318,0.7058,657
+M6,1.0,"claim1_words,n_claims,n_indep_claims,n_codes,small_entity,foreign_priority,pct_371,r6_text_score","ipc_main,art_unit_fe,half_year",2377,0.886,0.7132,0.9436,0.325,0.0937,1.065,0.6715,0.754,657
+M0,1.0,"claim1_words,n_claims,n_indep_claims,n_codes,small_entity,foreign_priority,pct_371","ipc_main,art_unit_fe,half_year",2377,0.886,0.6994,0.9405,0.3303,0.0952,1.0615,0.656,0.7411,657

@@ -1,3 +1,4 @@
+import numpy as np
 """Leakage checks (TEAM_WORKPLAN P1 task 6) on toy data: each check must catch its leak."""
 import pandas as pd
 import pytest
@@ -91,3 +92,10 @@ def test_eval_only_lock_scans_every_file(tmp_path):
     pd.DataFrame({"app_id": ["1", "2"], "rej102": [1, 0]}).to_parquet(tmp_path / "examiner_history.parquet")
     with pytest.raises(LeakageError, match="examiner_history"):
         check_eval_only_lock(tmp_path, sl)
+
+
+def test_missingness_by_class_flags_label_driven_missing_values():
+    from src.eval.leakage import missingness_by_class
+    df = pd.DataFrame({"fe": ["a", "NA", "NA", "b"], "x": [1.0, None, 2.0, 3.0], "ok": [1.0, 2.0, 3.0, 4.0]})
+    g = missingness_by_class(df, ["fe", "x", "ok"], np.array([1, 0, 0, 1])).set_index("column")
+    assert g.loc["fe", "gap"] == 1.0 and g.loc["x", "gap"] == 0.5 and g.loc["ok", "gap"] == 0.0

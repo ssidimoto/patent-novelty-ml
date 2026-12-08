@@ -13,7 +13,7 @@ AUDIT_COLS = ["audit_oa_found", "audit_y_core", "audit_n_refs_103", "auditor", "
 
 
 def audit_sample(labels: pd.DataFrame, sl: pd.DataFrame, per_subclass: int = 25, seed: int = 0) -> pd.DataFrame:
-    d = labels[labels["split"] == "train"].merge(sl[["app_id", "ipc_main"]], on="app_id")
+    d = labels[(labels["split"] == "train") & labels["y_core"].notna()].merge(sl[["app_id", "ipc_main"]], on="app_id")
     parts = [g.sample(n=min(per_subclass, len(g)), random_state=seed) for _, g in d.groupby("ipc_main")]
     a = pd.concat(parts).sort_values(["ipc_main", "app_id"]).reset_index(drop=True)
     a["patent_center_url"] = "https://patentcenter.uspto.gov/applications/" + a["app_id"] + "/ifw/docs"

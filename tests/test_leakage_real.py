@@ -54,7 +54,10 @@ def test_labels_contract_and_lock(sl, lab):
     assert set(LABELS_REQUIRED) <= set(lab.columns)
     assert lab.app_id.is_unique
     check_label_lock(lab, sl)
-    assert set(lab.y_core) <= {"102", "103only", "noart"}
+    assert set(lab.y_core.dropna()) <= {"102", "103only", "noart"}
+    assert set(lab.y_faom3.dropna()) <= {"102", "103only", "none"}
+    # rows without a core label are first actions with no CTNF in Lu (allowance / Quayle): they carry y_faom3
+    assert (lab.y_core.notna() | lab.y_faom3.notna()).all()
 
 
 @need
@@ -82,3 +85,23 @@ def test_feature_file(path, sl, lab):
     check_no_outcome_columns(f, eval_only_columns(E), set(lab.columns))
     corpus = pd.read_parquet(P / "corpus.parquet") if (P / "corpus.parquet").exists() else None
     check_as_of(f, sl, corpus)
+
+
+@need
+@pytest.mark.parametrize("target", ["core", "multi", "faom_art"])
+def test_no_feature_is_missing_because_of_the_label(target):
+    """Review finding: for faom_art, Lu-based fixed effects were 'NA' exactly for the first-action allowances
+    (all y = 0). Every M0 / M6 design column and every fixed effect must be missing at the same rate in both
+    classes (train + val; P2/P3 feature files included once they exist)."""
+    from src.eval.leakage import missingness_by_class
+    from src.models.frame import load_frame
+    from src.models.ladder import FE, add_fixed_effects, available_rungs, design_columns, make_target
+    df = load_frame(ROOT)
+    y, keep = make_target(df, target)
+    d = add_fixed_effects(df, target)
+    cols = set(FE)
+    for rung in available_rungs(d, rows=keep):
+        cols |= set(design_columns(d, rung, rows=keep)[0])
+    g = missingness_by_class(d[keep], sorted(cols), y[keep])
+    bad = g[g.gap > 0.05]
+    assert bad.empty, bad.to_string()

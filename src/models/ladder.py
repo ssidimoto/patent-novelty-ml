@@ -56,12 +56,21 @@ SECONDARY = [("M1", "M0"), ("M2", "M1"), ("M3", "M2"), ("M7", "M5"), ("M6+M5", "
 TEXT_COL = "r6_text_score"
 
 
-def add_fixed_effects(df: pd.DataFrame) -> pd.DataFrame:
+def add_fixed_effects(df: pd.DataFrame, target: str = "core") -> pd.DataFrame:
+    """Art unit and half-year of the decision being predicted. core / multi: Lu's first CTNF (every labelled row
+    has one). faom_art: the application-level art unit and the first action on the merits, because first-action
+    allowances have no CTNF in Lu: Lu-based columns would be 'NA' exactly for y = 0 rows (review finding)."""
     d = df.copy()
-    fc = pd.to_datetime(d["first_ctnf_date"])
+    if target == "faom_art":
+        mail = pd.to_datetime(d["faom_mail_date"]) if "faom_mail_date" in d else pd.Series(pd.NaT, index=d.index)
+        fc = mail.fillna(pd.to_datetime(d["faom_date"]))
+        au = d["art_unit_app"]
+    else:
+        fc = pd.to_datetime(d["first_ctnf_date"])
+        au = d["art_unit"]
     half = fc.dt.year.astype("Int64").astype(str) + "H" + np.where(fc.dt.month <= 6, "1", "2")
     half = half.where(fc.notna(), "NA")
-    d["art_unit_fe"] = d["art_unit"].astype("string").fillna("NA").astype(str)
+    d["art_unit_fe"] = au.astype("string").fillna("NA").astype(str)
     d["half_year"] = half.astype(str)
     d["au_half"] = d["art_unit_fe"] + "_" + d["half_year"]
     d["ipc_main"] = d["ipc_main"].astype(str)
@@ -75,6 +84,10 @@ def make_target(df: pd.DataFrame, kind: str = "core"):
         y = (df["y_core"] == "102").astype(float).to_numpy()
     elif kind == "faom_art":      # G1: prior-art rejection of claim 1 at the first action on the merits vs none
         keep = df["y_faom3"].notna().to_numpy() if "y_faom3" in df else np.zeros(len(df), bool)
+        if "y_faom3" in df:                    # restriction first: claim 1 may be withdrawn -> dropped for all types
+            if "restriction_before_faom" not in df:
+                raise KeyError("faom_art needs restriction_before_faom (labels.parquet G1 columns)")
+            keep = keep & ~df["restriction_before_faom"].astype("boolean").fillna(False).to_numpy(dtype=bool)
         y = df["y_faom3"].isin(["102", "103only"]).astype(float).to_numpy() if "y_faom3" in df else np.zeros(len(df))
     elif kind == "multi":
         keep = ((df["y_core"] == "103only") & df["y103_multi"].notna()).to_numpy()
@@ -154,7 +167,7 @@ def fit_rung(df, num, cat, y, train_idx, groups, model="lr", Cs=(0.01, 0.1, 1.0,
 def run_ladder(df: pd.DataFrame, train_mask, eval_mask, target: str = "core", rungs=None, n_boot: int = 2000,
                cv_folds: int = 5, with_text: bool = False, text_C: float | None = None, model: str = "lr",
                seed: int = 0, fixed_effects=True) -> dict:
-    d = add_fixed_effects(df).reset_index(drop=True)
+    d = add_fixed_effects(df, target).reset_index(drop=True)
     train_mask, eval_mask = np.asarray(train_mask, bool), np.asarray(eval_mask, bool)
     y, keep = make_target(d, target)
     tr_idx = np.flatnonzero(train_mask & keep)

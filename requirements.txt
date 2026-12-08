@@ -9,3 +9,8 @@ lightgbm==4.7.0
 matplotlib==3.11.2
 scipy==1.17.1
 pytest==9.2.0
+# PatEx export from BigQuery (scripts/patex_login.py, scripts/fetch_patex_bq.py)
+google-cloud-bigquery==3.47.1
+google-cloud-bigquery-storage==2.44.0
+pydata-google-auth==1.9.1
+db-dtypes==1.9.0

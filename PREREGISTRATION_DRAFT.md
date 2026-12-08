@@ -24,6 +24,6 @@ Status: DRAFT
 
 ## To fill at the integration meeting
 - Final feature list per rung (column names): TODO
-- Gate outcomes: G1 TODO (pending PatEx) · G2 TODO · G3 TODO
+- Gate outcomes: G1 NO-GO (scope choice, 2026-12-08; checks passed, see DECISIONS.md) · G2 TODO · G3 TODO
 - Hypotheses H1–H6 with the sign expected for each coefficient: TODO
 - Any change to the label or the split since this draft: TODO

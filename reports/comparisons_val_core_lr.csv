@@ -1,3 +1,3 @@
 comparison,primary,metric_a,metric_b,delta,ci_low,ci_high,p_value,n_boot_used,n_skipped,n_clusters
-M6 vs M0,False,0.6806,0.6743,0.0063,-0.0013,0.0141,0.1,2000,0,690
-M6 vs R6-a,False,0.6806,0.6337,0.0469,0.0293,0.0648,0.001,2000,0,690
+M6 vs M0,False,0.6798,0.6742,0.0056,-0.0009,0.0125,0.1029,2000,0,687
+M6 vs R6-a,False,0.6798,0.6331,0.0467,0.0263,0.0656,0.001,2000,0,687

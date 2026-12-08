@@ -26,6 +26,7 @@ def _pop():
     df["ipcr_labels"] = df.main_ipcr_label + ", G06F1700"
     df["publication_number"] = df.earliest_pgpub_number.fillna("US20129999999A1") + "-20120101"
     df["patent_number"] = ["9114971", None, None, "9,000,001", None, None, None, None]
+    df["examiner_art_unit"] = ["3731", "2617", "3736", "2617", "3731", "3731", "3731", "3731"]
     return df
 
 
@@ -165,6 +166,19 @@ def test_patex_fills_pct371_and_foreign_priority_when_available():
     assert r.loc["13000003", "foreign_priority"] == 1 and r.loc["13000001", "foreign_priority"] == 0
 
 
+def test_apps_absent_from_patex_get_missing_controls_and_hupd_art_unit():
+    pop, text, lab = _pop(), _text(), _lab()
+    fam = {a: "F" + a for a in pop.app_id}
+    in_patex = set(pop.app_id) - {"13000004"}
+    sl, _ = make_slice(pop, text, lab, fam, nst_apps={"13000002"}, foreign_priority_apps={"13000003"},
+                       patex_apps=in_patex, patex_art_units={"13000001": "3739"})
+    r = sl.set_index("app_id")
+    assert pd.isna(r.loc["13000004", "pct_371"]) and pd.isna(r.loc["13000004", "foreign_priority"])
+    assert r.loc["13000002", "pct_371"] == 1 and r.loc["13000001", "pct_371"] == 0
+    # application-level art unit: PatEx application_data, else HUPD metadata; never Lu's first CTNF
+    assert r.loc["13000001", "art_unit_app"] == "3739" and r.loc["13000002", "art_unit_app"] == "2617"
+
+
 def test_more_exclusions_core_step_and_h2_columns():
     pop, text, lab = _pop(), _text(), _lab()
     lab.loc[lab.app_id == "13000002", "c1_cancelled"] = True          # cancelled at the first CTNF
@@ -206,3 +220,6 @@ def test_make_labels_with_g1_adds_first_action_allowances():
     steps = list(yld.step)
     assert any(s.startswith("G1:") for s in steps)
     assert labels.app_id.is_unique
+    # test counts of these rows would give the number of test 'none' labels (locked rows minus core rows)
+    g1_rows = yld[yld.step.str.startswith("G1:")]
+    assert g1_rows.n_test.iloc[1:].isna().all()

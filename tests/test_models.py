@@ -230,6 +230,54 @@ def test_family_with_no_training_values_is_not_available():
 
 
 def test_faom_art_target():
-    df = pd.DataFrame({"y_core": ["102", None, "noart", "103only"], "y_faom3": ["102", "none", "none", None]})
+    df = pd.DataFrame({"y_core": ["102", None, "noart", "103only", "102"],
+                       "y_faom3": ["102", "none", "none", None, "102"],
+                       "restriction_before_faom": [False, False, False, False, True]})
     y, keep = make_target(df, "faom_art")
-    assert list(keep) == [True, True, True, False] and list(y[keep]) == [1, 0, 0]
+    # a restriction before the first action leaves claim 1's status unknown for allowances: excluded for every
+    # first-action type, so that the selection does not depend on y (review finding)
+    assert list(keep) == [True, True, True, False, False] and list(y[keep]) == [1, 0, 0]
+
+
+def test_faom_art_fixed_effects_do_not_come_from_lu_first_ctnf():
+    """Review finding: first-action allowances have no CTNF in Lu, so Lu's art unit and first-CTNF half-year are
+    'NA' exactly for y = 0 rows. faom_art takes the application-level art unit and the first-action date."""
+    from src.models.ladder import add_fixed_effects
+    df = pd.DataFrame({"ipc_main": ["A61B"] * 3, "art_unit": ["3731", None, "3731"],
+                       "art_unit_app": ["3731", "3736", "3731"],
+                       "first_ctnf_date": pd.to_datetime(["2013-02-01", None, "2013-08-01"]),
+                       "faom_date": pd.to_datetime(["2013-01-25", "2013-03-01", "2013-07-20"]),
+                       "faom_mail_date": pd.to_datetime(["2013-02-01", "2013-03-05", None])})
+    d = add_fixed_effects(df, target="faom_art")
+    assert list(d.art_unit_fe) == ["3731", "3736", "3731"] and list(d.half_year) == ["2013H1", "2013H1", "2013H2"]
+    core = add_fixed_effects(df)                                 # core rows all have a first CTNF in Lu
+    assert core.art_unit_fe.iloc[1] == "NA" and core.half_year.iloc[1] == "NA"
+
+
+def test_run_ladder_faom_art_has_no_label_driven_missing_level():
+    from src.eval.leakage import missingness_by_class
+    from src.models.ladder import FE, add_fixed_effects
+    df = synthetic(1200)
+    rng = np.random.default_rng(1)
+    alw = rng.random(len(df)) < 0.15                             # first-action allowances: no CTNF in Lu
+    df["y_faom3"] = np.where(alw, "none", np.where(df.y_core == "noart", "none", df.y_core))
+    df["restriction_before_faom"] = False
+    df["faom_date"] = df["first_ctnf_date"]
+    df["faom_mail_date"] = df["first_ctnf_date"]
+    df.loc[alw, ["first_ctnf_date", "art_unit"]] = None
+    df["art_unit_app"] = rng.choice(["3731", "3736", "2617", "2643"], len(df))
+    y, keep = make_target(df, "faom_art")
+    d = add_fixed_effects(df, target="faom_art")
+    gaps = missingness_by_class(d[keep], FE, y[keep])
+    assert gaps["gap"].max() < 0.05
+    leaky = missingness_by_class(add_fixed_effects(df)[keep], FE, y[keep])          # the old design
+    assert leaky.set_index("column").loc["half_year", "gap"] > 0.1
+    res = run_ladder(df, df.split == "train", df.split == "val", target="faom_art", rungs=["M0"], n_boot=10, cv_folds=3)
+    assert res["metrics"].set_index("rung").loc["M0", "auroc"] < 0.8
+
+
+def test_faom_art_requires_the_restriction_flag():
+    """The one-shot test run must not silently change the target definition."""
+    df = pd.DataFrame({"y_core": ["102"], "y_faom3": ["102"]})
+    with pytest.raises(KeyError):
+        make_target(df, "faom_art")

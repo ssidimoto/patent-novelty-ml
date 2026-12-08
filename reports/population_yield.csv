@@ -6,3 +6,7 @@ utility,660974
 original (continuation = 0),26936
 pre-AIA (aia_first_to_file = false),26934
 "valid, unique app_id",26934
+"not a continuation, CIP or divisional in PatEx",26929
+pre-AIA in PatEx,26929
+regular (non-provisional) application in PatEx,26929
+of which not found in PatEx application_data,9

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.data.schema import OUTCOME_PREFIXES
@@ -115,3 +116,16 @@ def check_eval_only_lock(eval_dir, sl: pd.DataFrame) -> None:
         ids = set(pd.read_parquet(f, columns=["app_id"])["app_id"])
         if ids & test_ids:
             raise LeakageError(f"{f.name}: {len(ids & test_ids)} test-split application(s) in eval_only/")
+
+
+def missingness_by_class(df: pd.DataFrame, cols, y) -> pd.DataFrame:
+    """Share of missing values (NaN, or the 'NA' level of a fixed effect) among y = 1 and y = 0 rows, per column.
+    A large gap means that whether a feature exists depends on the label: the model can read y from it."""
+    y = np.asarray(y).astype(int)
+    rows = []
+    for c in cols:
+        v = df[c]
+        miss = (v.isna() | (v.astype(str) == "NA")).to_numpy()
+        pos, neg = miss[y == 1].mean() if (y == 1).any() else 0.0, miss[y == 0].mean() if (y == 0).any() else 0.0
+        rows.append({"column": c, "missing_pos": pos, "missing_neg": neg, "gap": abs(pos - neg)})
+    return pd.DataFrame(rows)

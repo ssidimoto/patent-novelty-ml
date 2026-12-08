@@ -20,10 +20,10 @@ from pathlib import Path
 import pandas as pd
 
 from src.models.frame import load_frame
-from src.models.ladder import results_by_subset, run_ladder
+from src.models.ladder import make_target, results_by_subset, run_ladder
 
 CONFIRM_PHRASE = "I-HAVE-PREREGISTERED-AND-RUN-THE-TEST-SET-ONCE"
-TARGETS = ("core", "multi")
+TARGETS = ("core", "multi")     # Gate G1 = NO-GO: faom_art is not pre-registered. A target with no labelled rows is skipped
 
 
 class TestRunRefused(RuntimeError):
@@ -63,6 +63,9 @@ def run_test_once(root, confirm: str, n_boot: int = 2000, cv_folds: int = 5, wit
     test = (df["split"] == "test").to_numpy()
     mets, comps, n_lab = [], [], {}
     for target in TARGETS:
+        _, keep = make_target(df, target)
+        if not (keep & train).any() or not (keep & test).any():
+            continue
         res = run_ladder(df, train, test, target=target, n_boot=n_boot, cv_folds=cv_folds, with_text=with_text)
         ev = df.iloc[res["eval_index"]]
         quarter = pd.to_datetime(ev["filing_date"]).dt.to_period("Q").astype(str).to_numpy()
@@ -74,7 +77,7 @@ def run_test_once(root, confirm: str, n_boot: int = 2000, cv_folds: int = 5, wit
         n_lab[target] = int(len(res["y_eval"]))
     pd.concat(mets, ignore_index=True).to_csv(out / "metrics_test.csv", index=False)
     pd.concat(comps, ignore_index=True).to_csv(out / "comparisons_test.csv", index=False)
-    info = {"timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"), "targets": list(TARGETS),
+    info = {"timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"), "targets": list(n_lab),
             "preregistration_sha256": sha, "n_test_labelled": n_lab, "n_boot": n_boot, "cv_folds": cv_folds}
     (out / "run_info.json").write_text(json.dumps(info, indent=2))
     return out

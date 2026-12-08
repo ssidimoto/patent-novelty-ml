@@ -20,7 +20,7 @@ from src.models.ladder import available_rungs, results_by_subset, run_ladder  # 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--target", default="core", choices=["core", "multi"])
+    ap.add_argument("--target", default="core", choices=["core", "multi", "faom_art"])
     ap.add_argument("--model", default="lr", choices=["lr", "lgbm"])
     ap.add_argument("--no-text", action="store_true")
     ap.add_argument("--n-boot", type=int, default=2000)

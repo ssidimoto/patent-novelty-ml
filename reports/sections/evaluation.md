@@ -2,7 +2,7 @@
 
 *Draft by P1. Validation numbers only: the test set is locked until `PREREGISTRATION.md` is frozen.*
 
-*Sources: `reports/ladder_val_core_lr*.csv`, `comparisons_val_core_lr*.csv`, `robustness_val.csv`, `robustness_comparisons_val.csv`, `variance_shares_trainval.csv`. Figures: `reports/figures/`.*
+*Sources: `reports/ladder_val_core_lr*.csv`, `comparisons_val_core_lr*.csv`, `*_faom_art_lr*.csv`, `robustness_val.csv`, `robustness_comparisons_val.csv`, `variance_shares_trainval.csv`. Figures: `reports/figures/`.*
 
 ## Protocol
 
@@ -45,27 +45,28 @@
 - Test labels are absent from `labels.parquet`.
 - Only `src/eval/test_run.py` reads `data/locked/`. It needs a frozen pre-registration and the confirmation phrase. It writes a marker before the first locked read and refuses any second run.
 - It produces every pre-registered analysis in one call: targets core and multi; pooled, per subclass and per filing quarter.
+- No design column may be missing at a different rate in the two classes (`tests/test_leakage_real.py`, every target).
 - Permuting the evaluation labels changes no prediction (`tests/test_models.py`, run on the current code).
 
-## Results on validation (core task, n = 2,551, base rate 54.8%)
+## Results on validation (core task, n = 2,533, base rate 54.8%)
 
 | Model | AUROC [95% CI] | AUPRC (lift) | Log-loss | Brier |
 |---|---|---|---|---|
-| R6-a, text alone | 0.634 [0.609, 0.658] | 0.669 (1.22) | 0.663 | 0.235 |
-| M0, controls + fixed effects | 0.674 [0.648, 0.699] | 0.698 (1.27) | 0.643 | 0.226 |
-| M6 = M0 + text | 0.681 [0.654, 0.706] | 0.707 (1.29) | 0.640 | 0.224 |
+| R6-a, text alone | 0.633 [0.610, 0.658] | 0.668 (1.22) | 0.663 | 0.236 |
+| M0, controls + fixed effects | 0.674 [0.649, 0.699] | 0.698 (1.27) | 0.644 | 0.226 |
+| M6 = M0 + text | 0.680 [0.655, 0.705] | 0.704 (1.29) | 0.641 | 0.224 |
 
 **Paired comparisons.**
-- **ΔAUROC M6 − M0 = +0.006 [−0.001, 0.014].** Claim-1 TF-IDF adds little once claim scope, art unit and period are controlled. The gain is below the +0.02 bar in every robustness variant.
-- **ΔAUROC M6 − R6-a = +0.047 [0.029, 0.065].** The controls add to the text.
-- **Fixed effects matter.** Without them, M0 falls from 0.674 to 0.603 [0.580, 0.625], and the text then adds +0.050 [0.030, 0.071] (M6 vs M0). Much of what text "knows" is art unit and period (threat 11).
+- **ΔAUROC M6 − M0 = +0.006 [−0.001, 0.012].** Claim-1 TF-IDF adds little once claim scope, art unit and period are controlled. The gain is below the +0.02 bar in every robustness variant.
+- **ΔAUROC M6 − R6-a = +0.047 [0.026, 0.066].** The controls add to the text.
+- **Fixed effects matter.** Without them, M0 falls from 0.674 to 0.604 [0.582, 0.626], and the text then adds +0.053 [0.033, 0.075] (M6 vs M0). Much of what text "knows" is art unit and period (threat 11).
 
 **Per subclass (same pooled models).**
 
 | | R6-a | M0 | M6 |
 |---|---|---|---|
-| A61B (n = 1,061) | 0.632 | 0.665 | 0.679 |
-| H04W (n = 1,490) | 0.580 | 0.637 | 0.639 |
+| A61B (n = 1,057) | 0.627 | 0.664 | 0.675 |
+| H04W (n = 1,476) | 0.581 | 0.634 | 0.637 |
 
 **Other checks.**
 - **LightGBM M0:** 0.664, below the logistic model.
@@ -74,20 +75,32 @@
 
 M1–M5 wait for the P2/P3 feature files. The primary comparisons M2 vs M0, M4 vs M3, M5 vs M4 and M6+M5 vs M6 run automatically once `features_classic.parquet` and `features_text.parquet` exist.
 
-**Multi-reference target (`y103_multi`, within §103 only).** n = 1,082, base rate 95.2%. M0 reaches AUROC 0.602 [0.500, 0.693]. Single-reference §103 rejections are rare, so H1's multi-reference test is under-powered on this slice.
+**Multi-reference target (`y103_multi`, within §103 only).** n = 1,075, base rate 95.2%. M0 reaches AUROC 0.602 [0.500, 0.695]. Single-reference §103 rejections are rare, so H1's multi-reference test is under-powered on this slice.
+
+**Exploratory, not pre-registered (Gate G1 = NO-GO): `faom_art`, prior-art rejection of claim 1 at the first action on the merits vs none.** n = 2,377, base rate 88.6%; applications with a restriction before the first action are excluded.
+
+| Model | AUROC [95% CI] | AUPRC (lift) |
+|---|---|---|
+| R6-a, text alone | 0.669 [0.632, 0.706] | 0.939 (1.06) |
+| M0, controls + fixed effects | 0.699 [0.656, 0.741] | 0.940 (1.06) |
+| M6 = M0 + text | 0.713 [0.672, 0.754] | 0.944 (1.07) |
+
+- ΔAUROC M6 − M0 = +0.014 [0.005, 0.023]: here the text adds a little, more than in the core task.
+- The fixed effects use the application-level art unit and the half-year of the first action, not Lu's first CTNF: allowances have no CTNF in Lu, so Lu-based levels were missing exactly for the negatives (review finding; fixed effects alone then reached 0.885, now 0.643).
+- The "none" class is small (11%), so AUPRC barely exceeds the base rate.
 
 ## Robustness (validation; `robustness_val.csv`, paired deltas in `robustness_comparisons_val.csv`)
 
 | Variant | n | R6-a | M0 | M6 | Δ M6 − M0 [95% CI] |
 |---|---|---|---|---|---|
-| Temporal split (reference) | 2,551 | 0.634 | 0.674 | 0.681 | +0.006 [−0.001, 0.014] |
-| Art unit × half-year interaction FE | 2,551 | 0.634 | 0.665 | 0.671 | +0.006 [−0.003, 0.016] |
-| No fixed effects | 2,551 | 0.634 | 0.603 | 0.652 | +0.050 [0.030, 0.071] |
-| Random family-grouped split | 2,863 | 0.643 | 0.678 | 0.682 | +0.004 [−0.003, 0.011] |
-| Drop flagged office actions | 2,220 | 0.638 | 0.681 | 0.687 | +0.005 [−0.001, 0.012] |
-| Application-level labels | 2,693 | 0.633 | 0.662 | 0.671 | +0.009 [0.003, 0.016] |
-| A61B only (refit) | 1,061 | 0.626 | 0.666 | 0.676 | +0.010 [−0.003, 0.025] |
-| H04W only (refit) | 1,490 | 0.590 | 0.632 | 0.637 | +0.005 [−0.003, 0.012] |
+| Temporal split (reference) | 2,533 | 0.633 | 0.674 | 0.680 | +0.006 [−0.001, 0.012] |
+| Art unit × half-year interaction FE | 2,533 | 0.633 | 0.665 | 0.671 | +0.006 [−0.003, 0.014] |
+| No fixed effects | 2,533 | 0.633 | 0.604 | 0.657 | +0.053 [0.033, 0.075] |
+| Random family-grouped split | 2,840 | 0.633 | 0.687 | 0.685 | −0.002 [−0.009, 0.005] |
+| Drop flagged office actions | 2,204 | 0.639 | 0.681 | 0.686 | +0.005 [−0.001, 0.011] |
+| Application-level labels | 2,674 | 0.634 | 0.662 | 0.671 | +0.009 [0.002, 0.016] |
+| A61B only (refit) | 1,057 | 0.628 | 0.666 | 0.676 | +0.010 [−0.003, 0.025] |
+| H04W only (refit) | 1,476 | 0.591 | 0.630 | 0.634 | +0.004 [−0.005, 0.013] |
 
 - **Conclusions:** the ranking and the small text gain are stable.
 - **Fixed effects:** the additive version beats the sparse interaction by about 0.01 AUROC.
@@ -97,20 +110,19 @@ M1–M5 wait for the P2/P3 feature files. The primary comparisons M2 vs M0, M4 v
 
 **Model.**
 - A mixed logit with crossed random intercepts for examiner and art unit.
-- Fit on examiners with ≥ 20 applications: 273 examiners, 8,138 applications.
+- Fit on examiners with ≥ 20 applications: 272 examiners, 8,111 applications.
 - For this analysis, claim 1 counts as missing when it was not examined.
 - Shares are on the latent scale, without CIs: VB posterior SDs are overconfident.
 
 | Outcome | Examiner, pooled | Art unit, pooled | Examiner, A61B | Examiner, H04W |
 |---|---|---|---|---|
-| §102 on claim 1 | 11.4% | 5.8% | 5.8% | 20.8% |
-| §103 on claim 1 | 20.0% | 0.1% | 8.2% | 24.2% |
+| §102 on claim 1 | 11.5% | 5.8% | 5.8% | 21.1% |
+| §103 on claim 1 | 20.1% | 0.1% | 8.2% | 24.4% |
 
 Who examines explains a sizeable share of the variance, especially in H04W, where the text is also weakest. Together with the small text gain, this is the reading PLAN §5.4 anticipates: a null text result is informative when the examiner share dominates.
 
 ## Pending
 
 - P2/P3 feature files, for rungs M1–M5, M7 and M6+M5.
-- PatEx, for Gate G1, PatEx families, `pct_371` and the PatEx `foreign_priority` flag.
 - The filled hand audit.
 - Freezing `PREREGISTRATION.md`, then one run of `scripts/run_test.py`.

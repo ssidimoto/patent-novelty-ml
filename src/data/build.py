@@ -42,8 +42,11 @@ def _small_entity(x):
 
 
 def make_slice(pop: pd.DataFrame, text: pd.DataFrame, lab: pd.DataFrame, families: dict[str, str],
-               nst_apps: set[str] | None = None, foreign_priority_apps: set[str] | None = None):
-    """nst_apps / foreign_priority_apps: from PatEx when available (else HUPD proxy / null)."""
+               nst_apps: set[str] | None = None, foreign_priority_apps: set[str] | None = None,
+               patex_apps: set[str] | None = None, patex_art_units: dict | None = None):
+    """nst_apps / foreign_priority_apps: from PatEx when available (else HUPD proxy / null).
+    patex_apps: applications present in PatEx application_data; the PatEx controls of the others are missing.
+    patex_art_units: PatEx application-level art unit; `art_unit_app` falls back to the HUPD metadata."""
     df = pop.merge(text, on="app_id", how="left", suffixes=("", "_json"))
     st = pd.DataFrame([claim_stats(c) for c in df["claims"]], index=df.index)
     df = pd.concat([df, st], axis=1)
@@ -64,6 +67,10 @@ def make_slice(pop: pd.DataFrame, text: pd.DataFrame, lab: pd.DataFrame, familie
     meta_names = df["examiner_full_name"].map(normalize_examiner_name)
     out["examiner_name"] = [m if isinstance(m, str) else j for m, j in zip(meta_names, json_names)]
     out["art_unit"] = df["art_unit"].astype("string")
+    hupd_au = (df["examiner_art_unit"] if "examiner_art_unit" in df else pd.Series(pd.NA, index=df.index))
+    hupd_au = hupd_au.astype("string").str.replace(r"\.0$", "", regex=True)
+    au = df["app_id"].map(patex_art_units or {}).astype("string").str.replace(r"\.0$", "", regex=True)
+    out["art_unit_app"] = au.fillna(hupd_au).astype("string")
     out["family_id"] = df["app_id"].map(families).fillna("F" + df["app_id"])
     out["title"] = df["title"]
     out["abstract"] = df["abstract"]
@@ -82,6 +89,10 @@ def make_slice(pop: pd.DataFrame, text: pd.DataFrame, lab: pd.DataFrame, familie
         out["pct_371"] = df["app_id"].isin(nst_apps).astype(float).astype("Float64")
     else:
         out["pct_371"] = pd.Series([np.nan] * len(df), dtype="Float64")
+    if patex_apps is not None:                                               # absent from PatEx: unknown, not 0
+        for c, apps in (("pct_371", nst_apps), ("foreign_priority", foreign_priority_apps)):
+            if apps is not None:
+                out[c] = out[c].where(df["app_id"].isin(patex_apps), pd.NA)
     pg = df["earliest_pgpub_number"].map(normalize_pgpub)
     out["pgpub_number"] = pg.where(pg.notna(), df["publication_number"].map(normalize_pgpub))
     out["patent_number"] = df["patent_number"].map(normalize_patent)
@@ -98,7 +109,7 @@ def make_slice(pop: pd.DataFrame, text: pd.DataFrame, lab: pd.DataFrame, familie
     return sl, dropped
 
 
-G1_COLS = ["faom_type", "faom_date", "restriction_before_faom", "g1_status"]
+G1_COLS = ["faom_type", "faom_date", "faom_mail_date", "restriction_before_faom", "g1_status"]
 
 
 def make_labels(sl: pd.DataFrame, lab: pd.DataFrame, pop: pd.DataFrame, g1: pd.DataFrame | None = None):
@@ -160,10 +171,13 @@ def make_labels(sl: pd.DataFrame, lab: pd.DataFrame, pop: pd.DataFrame, g1: pd.D
               & ~g["claim1_cancelled_in_pub"].astype(bool)
               & (g["faom_type"].isin(["allowance", "quayle"]) | g["app_id"].isin(set(d["app_id"]))))
         step("G1: usable first-action label y_faom3", g[ok])
+        for r in steps[-2:]:              # test counts here would give the number of test 'none' labels
+            r["n_test"] = np.nan
         gi = g.set_index("app_id")
         d["y_faom3"] = d["app_id"].map(gi.loc[ok.to_numpy(), "y_faom3"]).astype("string")
         for c in G1_COLS:
-            d[c] = d["app_id"].map(gi[c])
+            d[c] = d["app_id"].map(gi[c]) if c in gi else pd.NA
+        g = g.assign(**{c: pd.NA for c in G1_COLS if c not in g})
         extra = g[ok & ~g["app_id"].isin(set(d["app_id"]))][["app_id", "split", "y_faom3"] + G1_COLS]
         extra = extra.assign(granted=extra["app_id"].map(granted).astype("Float64"),
                              y_faom3=extra["y_faom3"].astype("string"))

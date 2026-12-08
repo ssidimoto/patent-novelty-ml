@@ -28,7 +28,10 @@ from src.data.eval_only import build_oa_rows, build_citations, split_lock  # noq
 from src.data.families import (assign_families, continuity_links, duplicate_text_links,  # noqa: E402
                                foreign_priority_applications, foreign_priority_links, near_duplicate_text_links,
                                nst_applications)
+from src.data.g1 import faom_label, first_action_on_merits  # noqa: E402
 from src.data.labels import build_labels  # noqa: E402
+from src.data.population import patex_exclusions  # noqa: E402
+from src.data.ids import normalize_app_id  # noqa: E402
 
 RAW, INTERIM = ROOT / "data" / "raw", ROOT / "data" / "interim"
 # same rule as src.data.ids.normalize_app_id: drop a trailing ".0", keep digits, pad to 8
@@ -53,6 +56,18 @@ def load_lu_cached(con):
         con.sql(f"CREATE OR REPLACE TABLE {name} AS SELECT * FROM read_parquet('{pq}')")
     con.sql(f"CREATE OR REPLACE VIEW citations AS SELECT * FROM read_csv('{RAW / 'lu' / 'citations.csv'}', "
             f"all_varchar=true, header=true)")
+
+
+def read_patex(con, name: str, pop: pd.DataFrame) -> pd.DataFrame | None:
+    """Rows of data/raw/patex/<name>.csv for population applications (None if the file is absent)."""
+    f = RAW / "patex" / f"{name}.csv"
+    if not f.exists():
+        return None
+    con.register("pop_ids", pop[["app_id"]])
+    df = con.sql(f"SELECT x.* FROM read_csv('{f}', all_varchar=true, header=true) x "
+                 f"JOIN pop_ids p ON {APP_SQL.format(c='x.application_number')} = p.app_id").df()
+    assert len(df), f"PatEx {name} joined 0 rows: check the application_number format"
+    return df
 
 
 def family_links(con, pop: pd.DataFrame, text: pd.DataFrame):
@@ -94,6 +109,12 @@ def main():
     build_labels(con)
     pop = pd.read_parquet(INTERIM / "population.parquet")
     text = pd.read_parquet(INTERIM / "hupd_text.parquet")
+    pop_yield = pd.read_csv(INTERIM / "population_yield.csv")
+    cont_df, ad_df = read_patex(con, "continuity_parents", pop), read_patex(con, "application_data", pop)
+    if cont_df is not None and ad_df is not None:            # PLAN §3.4: population rules checked on PatEx
+        pop, steps = patex_exclusions(pop, cont_df, ad_df)
+        pop_yield = pd.concat([pop_yield, steps.iloc[1:]], ignore_index=True)
+        log("PatEx population checks: " + " | ".join(f"{a}: {b}" for a, b in zip(steps.step, steps.n)))
     con.register("pop_ids", pop[["app_id"]])
     lab = con.sql("SELECT l.* FROM labels_core l JOIN pop_ids USING (app_id)").df()
     log(f"population {len(pop)} | with a CTNF in Lu {len(lab)}")
@@ -104,8 +125,21 @@ def main():
     log(f"families from: {fam_source} | families {len(sizes)} | multi-member {int((sizes > 1).sum())} "
         f"| apps in multi-member families {int(sizes[sizes > 1].sum())}")
 
-    sl, dropped = make_slice(pop, text, lab, fam, nst_apps=nst, foreign_priority_apps=fpa)
-    labels, yld = make_labels(sl, lab, pop)
+    patex_apps, patex_au = None, None
+    if ad_df is not None:                                    # application-level art unit (not Lu's first CTNF)
+        ad = ad_df.assign(app_id=ad_df["application_number"].map(normalize_app_id))
+        patex_apps = set(ad["app_id"])
+        patex_au = ad.dropna(subset=["examiner_art_unit"]).set_index("app_id")["examiner_art_unit"].to_dict()
+    sl, dropped = make_slice(pop, text, lab, fam, nst_apps=nst, foreign_priority_apps=fpa,
+                             patex_apps=patex_apps, patex_art_units=patex_au)
+    g1 = None
+    tx = read_patex(con, "transactions", sl)
+    if tx is not None:                                       # Gate G1: first action on the merits
+        f = first_action_on_merits(tx)
+        core = lab.assign(first_ctnf_date=pd.to_datetime(lab["first_ctnf_date"]))
+        g1 = faom_label(f, core)
+        log(f"G1: transactions for {f.app_id.nunique()} slice applications")
+    labels, yld = make_labels(sl, lab, pop, g1=g1)
     trainval, test = lock_test(labels)
     assert not set(trainval.app_id) & set(test.app_id)
     assert set(trainval.split) <= {"train", "val"}
@@ -114,7 +148,7 @@ def main():
     trainval.to_parquet(PROCESSED / "labels.parquet", index=False)
     test.to_parquet(LOCKED / "labels_test.parquet", index=False)
     log(f"slice {len(sl)} (dropped for family conflicts: {len(dropped)}) | labels train+val {len(trainval)} "
-        f"| locked test labels {len(test)}")
+        f"| locked test labels written")             # no count: minus the core test count it gives the test 'none's
 
     # dev subset (TEAM_WORKPLAN §2.5): ~500 A61B applications filed in 2011, with a label
     cand = sl[(sl.ipc_main == "A61B") & (sl.filing_date.dt.year == 2011) & sl.app_id.isin(trainval.app_id)]
@@ -135,7 +169,7 @@ def main():
     ci_test.to_parquet(LOCKED / "citations_test.parquet", index=False)
     log(f"citations train+val {len(ci_tv)} | locked {len(ci_test)}")
 
-    pd.read_csv(INTERIM / "population_yield.csv").to_csv(REPORTS / "population_yield.csv", index=False)
+    pop_yield.to_csv(REPORTS / "population_yield.csv", index=False)
     yld.to_csv(REPORTS / "label_yield.csv", index=False)
     pd.DataFrame([{"source": fam_source, "families": len(sizes), "multi_member_families": int((sizes > 1).sum()),
                    "apps_in_multi_member": int(sizes[sizes > 1].sum()), "dropped_family_conflicts": len(dropped)}]

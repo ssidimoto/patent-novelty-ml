@@ -95,3 +95,52 @@ def test_allowance_after_restriction_is_excluded():
     y = faom_label(first_action_on_merits(tx), pd.DataFrame(columns=["app_id", "y_core", "first_ctnf_date",
                                                                      "c1_listed"])).set_index("app_id")
     assert pd.isna(y.loc["13000010", "y_faom3"]) and y.loc["13000010", "g1_status"] == "allowance_after_restriction"
+
+
+def test_g1_summary_is_train_val_only_and_measures_date_agreement():
+    from src.data.g1 import g1_summary
+    lab = pd.DataFrame({"app_id": ["1", "2", "3", "4"], "split": ["train", "train", "val", "test"],
+                        "y_core": ["102", None, "103only", "102"], "y_faom3": ["102", "none", None, "102"],
+                        "faom_type": ["ctnf", "allowance", "ctnf", "ctnf"],
+                        "faom_date": pd.to_datetime(["2013-01-01", "2013-02-01", "2013-03-01", "2013-04-01"]),
+                        "g1_status": ["ok", "ok", "ctnf_date_mismatch", "ok"], "restriction_before_faom": [0, 0, 0, 0]})
+    sl = pd.DataFrame({"app_id": ["1", "2", "3", "4"], "ipc_main": ["A61B", "A61B", "H04W", "H04W"],
+                       "first_ctnf_date": pd.to_datetime(["2013-01-03", None, "2013-05-01", "2013-04-01"])})
+    s = g1_summary(lab, sl)
+    assert "test" not in set(s.get("split", [])) and s["n"].sum() > 0
+    pooled = s[(s.ipc_main == "all") & (s.what == "y_faom3")].set_index("value")
+    assert pooled.loc["102", "n"] == 1 and pooled.loc["none", "n"] == 1          # test row not counted
+    d = s[(s.ipc_main == "all") & (s.what == "ctnf_date_gap_days")].set_index("value")
+    assert d.loc["median", "n"] == pytest.approx(31.5)                          # |2 days| and |61 days|
+
+
+def test_lu_date_is_compared_with_the_mailing_event():
+    """Lu's mail_dt is the mailing date: compare it with MCTNF, not with the internal CTNF event days earlier."""
+    tx = pd.DataFrame([("13000020", "CTNF", "2012-04-20"), ("13000020", "MCTNF", "2012-05-02")],
+                      columns=["application_number", "event_code", "recorded_date"])
+    f = first_action_on_merits(tx).set_index("app_id")
+    assert f.loc["13000020", "faom_date"] == pd.Timestamp("2012-04-20")
+    assert f.loc["13000020", "faom_mail_date"] == pd.Timestamp("2012-05-02")
+    core = pd.DataFrame({"app_id": ["13000020"], "y_core": ["102"], "first_ctnf_date": pd.to_datetime(["2012-05-02"]),
+                         "c1_listed": [True]})
+    y = faom_label(first_action_on_merits(tx), core, date_tolerance_days=7).set_index("app_id")
+    assert y.loc["13000020", "g1_status"] == "ok" and y.loc["13000020", "y_faom3"] == "102"
+
+
+def test_audit_sample_only_core_labelled_rows():
+    from src.data.audit import audit_sample
+    lab = pd.DataFrame({"app_id": [f"{i:08d}" for i in range(60)], "split": "train",
+                        "y_core": ["102"] * 30 + [None] * 30, "y_faom3": ["102"] * 30 + ["none"] * 30})
+    sl = pd.DataFrame({"app_id": lab.app_id, "ipc_main": ["A61B", "H04W"] * 30})
+    a = audit_sample(lab, sl, per_subclass=25)
+    assert a.y_core.notna().all() and len(a) == 30
+
+
+def test_telephonic_and_same_day_restrictions_count():
+    tx = pd.DataFrame([("13000030", "CTRT", "2012-05-01"), ("13000030", "N/=.", "2012-06-01"),
+                       ("13000031", "CTRS", "2012-05-01"), ("13000031", "CTNF", "2012-05-01"),
+                       ("13000032", "CTNF", "2012-05-01"), ("13000032", "CTRS", "2012-07-01")],
+                      columns=["application_number", "event_code", "recorded_date"])
+    f = first_action_on_merits(tx).set_index("app_id")
+    assert f.loc["13000030", "restriction_before_faom"] and f.loc["13000031", "restriction_before_faom"]
+    assert not f.loc["13000032", "restriction_before_faom"]

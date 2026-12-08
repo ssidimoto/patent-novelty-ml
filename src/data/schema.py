@@ -8,7 +8,7 @@ SLICE_REQUIRED = [
     "pgpub_number", "patent_number",
 ]
 # Extra columns P1 adds (documented in notes/schemas.md). None of them is outcome-derived.
-SLICE_EXTRA = ["examiner_key", "claim1_cancelled_in_pub", "claims_parse_ok", "pct_371_text"]
+SLICE_EXTRA = ["examiner_key", "claim1_cancelled_in_pub", "claims_parse_ok", "pct_371_text", "art_unit_app"]
 
 R0_CONTROLS = ["claim1_words", "n_claims", "n_indep_claims", "n_codes", "small_entity", "foreign_priority", "pct_371"]
 
@@ -22,7 +22,7 @@ LABELS_EXTRA = [
     "c1_listed", "c1_112", "c1_101", "c1_dp", "c1_allowed", "c1_objected", "c1_cancelled",
     "oa_has_101", "cite103_eq1", "cite103_max", "n_ctnf_total", "ifw_number",
     "oa_flag_102_no_rows", "oa_flag_103_no_rows", "y102_h2", "y103_h2",
-    "faom_type", "faom_date", "restriction_before_faom", "g1_status",
+    "faom_type", "faom_date", "faom_mail_date", "restriction_before_faom", "g1_status",
 ]
 
 # Name patterns that mark an outcome-derived column. No slice or feature column may match them.
