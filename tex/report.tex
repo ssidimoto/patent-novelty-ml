@@ -1,0 +1,63 @@
+% Report template.
+% Main text: at most 4 pages. Acknowledgements and references may go on extra pages.
+% An appendix is allowed, but reviewers might not grade it.
+\documentclass[10pt,conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Not A Surprise! BLBLBLBBLBLLBLB}
+
+\author{
+  \IEEEauthorblockN{Anas Sidi Mohamed, Vijay Soucramanien, Nolan Pradervand}
+  \IEEEauthorblockA{EPFL, Lausanne, Switzerland}
+}
+
+\maketitle
+
+% ---------------------------------------------------------------------------
+\section{Ethical Risk Assessment}
+\label{sec:ethics}
+
+% Stakeholders, risks, likelihood and severity, mitigation, residual risks.
+% Citation forms (keys are in references.bib): one source, several sources, a specific page.
+Describe the stakeholders, the risks identified, their likelihood and severity,
+and the measures taken to mitigate them. Sources are cited as usual: one
+source~\cite{fleming2001recombinant}, several
+sources~\cite{foster2021surprise,suzgun2023hupd,tan2023road}, or a specific
+page~\cite[p.~120]{fleming2001recombinant}.
+
+% ---------------------------------------------------------------------------
+\section{AI Usage}
+\label{sec:ai-usage}
+
+\paragraph{Tools}
+% Name each AI tool and model you used, with its version if known.
+List the AI tools and models used.
+
+\paragraph{What they were used for}
+% E.g. writing or reviewing code, data processing, literature search,
+% editing the text. Be specific about which parts of the project.
+Describe what each tool was used for.
+
+\paragraph{Verification}
+% How you checked AI output: tests, reruns, comparison with sources,
+% manual review of every number and citation.
+Explain how the outputs were checked.
+
+% ---------------------------------------------------------------------------
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% ---------------------------------------------------------------------------
+\appendices
+\section{Supplementary Material}
+Additional tables, figures and details supporting the main text.
+
+\end{document}

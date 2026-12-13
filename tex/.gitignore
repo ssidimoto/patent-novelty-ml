@@ -1,0 +1,20 @@
+# LaTeX build files (make clean removes them)
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+!fig
+*.synctex.gz
+*.bcf
+*.run.xml
+svg-inkscape
+__pycache__
+report.pdf
