@@ -16,7 +16,7 @@ def audit_sample(labels: pd.DataFrame, sl: pd.DataFrame, per_subclass: int = 25,
     d = labels[(labels["split"] == "train") & labels["y_core"].notna()].merge(sl[["app_id", "ipc_main"]], on="app_id")
     parts = [g.sample(n=min(per_subclass, len(g)), random_state=seed) for _, g in d.groupby("ipc_main")]
     a = pd.concat(parts).sort_values(["ipc_main", "app_id"]).reset_index(drop=True)
-    a["patent_center_url"] = "https://patentcenter.uspto.gov/applications/" + a["app_id"] + "/ifw/docs"
+    a["patent_center_url"] = "https://data.uspto.gov/patent-file-wrapper/search/details/" + a["app_id"] + "/documents"
     for c in AUDIT_COLS:
         a[c] = pd.Series([pd.NA] * len(a), dtype="string")
     return a

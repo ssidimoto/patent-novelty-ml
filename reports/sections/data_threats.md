@@ -69,7 +69,7 @@ The unit is claim 1 of the application at the earliest CTNF. Claim 1 must be the
 | # | Threat | Mitigation in the pipeline | Measured |
 |---|---|---|---|
 | 1 | No negatives in Lu et al. | Core label conditions on a CTNF; the yield is reported by step. **Gate G1:** PatEx `transactions` rebuild the first action on the merits, allowances included (`y_faom3`) | 88.7% of the slice has a CTNF in Lu et al. First action found for 99.8% of train + val; 5.8% are allowances and 0.4% Quayle actions, absent from Lu |
-| 2 | Extraction noise | Flag `oa_flag_any` (header missing, form-paragraph missing or mismatch, closing missing); robustness run without flagged OAs; 50-case hand audit (`reports/audit.csv`, `src/data/audit.py` computes agreement and κ) | 13.2% of labelled train + val OAs flagged (Lu flags + OA-level §102/§103 with no claim row). **Audit not yet filled** |
+| 2 | Extraction noise | Flag `oa_flag_any` (header missing, form-paragraph missing or mismatch, closing missing); robustness run without flagged OAs; 50-case audit (`reports/audit.csv`, `src/data/audit.py` computes agreement and κ) | 13.2% of labelled train + val OAs flagged (Lu flags + OA-level §102/§103 with no claim row). Audit of 50 training first actions, **read by AI (Claude), not by hand**: the label as defined agrees 50/50 (κ 1.00); against what happened to the claim-1 text it agrees 47/49 (95.9%, κ 0.93). The 2 misses are `noart` rows whose claim-1 text was rejected under another claim number (1 more row, claim 1 withdrawn, is left out). This is threat 9 (claim 1 not examined), already handled; the core contrast drops `noart`. `y103_multi` agrees 14/15 (the miss: Lu counts 1 reference where the letter combines a journal article and a US publication). No human check of the readings is recorded |
 | 3 | §103 dominates | Claim-1 contrast §102 vs §103-only; AUPRC against base rate | Base rate of §102 in the core task: 54.8% (val) |
 | 4 | Truncation | 2011–12 filings, first-action target | — |
 | 5 | Publication selection | Scope: published applications only | — |
@@ -87,5 +87,5 @@ The unit is claim 1 of the application at the earliest CTNF. Claim 1 must be the
 ## Open items for the team
 
 - Gate G1 = NO-GO (decided 2026-12-08): the checks passed (first action matched to Lu's date for 99.7%), but the project keeps §102 vs §103 as its only first-action target. `y_faom3` stays in the labels for exploration.
-- The hand audit has to be filled by a person in Patent Center.
+- The audit was read by AI. A human check of a sample is still open (PDFs from the USPTO Open Data Portal).
 - Subclass decision: confirm A61B + H04W, given the office-action-level §101 share, or switch to H01L/A61K.

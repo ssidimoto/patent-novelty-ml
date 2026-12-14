@@ -124,5 +124,5 @@ Who examines explains a sizeable share of the variance, especially in H04W, wher
 ## Pending
 
 - P2/P3 feature files, for rungs M1–M5, M7 and M6+M5.
-- The filled hand audit.
+- A human check of a sample of the AI-read audit (`reports/audit.csv`).
 - Freezing `PREREGISTRATION.md`, then one run of `scripts/run_test.py`.
