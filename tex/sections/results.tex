@@ -122,12 +122,14 @@ multi-reference rejections given $A_1$ (+0.80, $p$ = 0.003), but not once its pl
 target has few single-reference cases (Table~\ref{tab:multi}; test base rate \tMultiBase\%): controls reach
 \tMultiAUCMzero{} and the examiner history \tMultiAUCMseven.
 
-\paragraph{H2, Tan's familiarity effect: the \sect{102} direction replicates}
+\paragraph{H2, Tan's familiarity effect: the \sect{102} sign is consistent, significant on test only}
 Table~\ref{tab:h2}. In a linear probability model with examiner fixed effects, one SD of unfamiliarity changes the
-chance that claim~1 gets a \sect{102} by \tHtwoA{} ($p$ = \tHtwoPA) on the test set, and the chance of a \sect{103} by
-\tHtwoB{} ($p$ \tHtwoPB). On train and validation the \sect{102} sign was the same but not significant. Tan's
+chance that claim~1 gets a \sect{102} by \tHtwoA{} ($p$ = \tHtwoPA) on the test set. The sign is the same on train
+($p$ = 0.09, with twice the test's sample) and on validation ($p$ = 0.11). The \sect{103} coefficient (\tHtwoB) is not
+independent evidence: almost every claim~1 in this sample has exactly one of the two grounds (89\% of training rows),
+so the two outcomes nearly mirror each other, and the pre-registration gave \sect{103} no predicted sign. Tan's
 coefficient ($-0.768$) is on another unit and scale; we compare signs only. Our familiarity is a windowed IPC
-adaptation, and with no allowances in the core sample the outcome is conditional on a first rejection.
+adaptation, and the sample is conditional on a first non-final rejection.
 
 \input{generated/tab_h2.tex}
 

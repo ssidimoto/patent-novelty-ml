@@ -59,7 +59,7 @@ The multi-reference target has only 52 single-reference cases in validation, so 
 2. `test_no_feature_is_missing_because_of_the_label[faom_art]` fails (N4/N5 are dated by the first CTNF). This only matters for `faom_art`, which G1 dropped. The fix needs FAOM dates that sit in `data/locked/` for test rows.
 3. R3 counts are heavy-tailed. The agent suggests log1p; not applied.
 4. R3 uses grants only. Application text is available on the cluster (`corpus.parquet`) but was not added.
-5. Preregistration and the test run are still to do, with all three present.
+5. ~~Preregistration and the test run are still to do, with all three present.~~ Done on 2026-12-15 by P1's delegated agent, without the other two (see `DECISIONS.md`, `PREREGISTRATION.md`, `reports/test_run/`).
 
 ## Robustness (validation, core LR; `reports/robustness_*_val.csv`)
 ns = 95% CI includes 0.

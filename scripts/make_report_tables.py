@@ -88,7 +88,8 @@ def table(caption, label, cols, header, rows, wide=False, note=None, size=r"\foo
     out = [rf"\begin{{{env}}}[t]", r"\centering", size, rf"\caption{{{caption}}}", rf"\label{{{label}}}",
            rf"\begin{{tabular}}{{{cols}}}", r"\toprule", header + r" \\", r"\midrule"]
     for r in rows:
-        out.append(r if r.startswith("\\") else r + r" \\")
+        is_rule = r.strip() in (r"\toprule", r"\midrule", r"\bottomrule") or r.strip().startswith(r"\cmidrule")
+        out.append(r if (is_rule or r.rstrip().endswith("\\\\")) else r + r" \\")
     out += [r"\bottomrule", r"\end{tabular}"]
     if note:
         out.append(rf"\par\smallskip\parbox{{0.95\{'textwidth' if wide else 'columnwidth'}}}{{\scriptsize {note}}}")

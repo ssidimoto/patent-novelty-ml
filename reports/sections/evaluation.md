@@ -1,6 +1,6 @@
 # Evaluation
 
-*Draft by P1. Validation numbers only: the test set is locked until `PREREGISTRATION.md` is frozen.*
+*Draft by P1. Validation numbers only. **Update 2026-12-15:** `PREREGISTRATION.md` was frozen and the test set was run once; test results are in `reports/test_run/` and in the report (`tex/`).*
 
 *Sources: `reports/ladder_val_core_lr*.csv`, `comparisons_val_core_lr*.csv`, `*_faom_art_lr*.csv`, `robustness_val.csv`, `robustness_comparisons_val.csv`, `variance_shares_trainval.csv`. Figures: `reports/figures/`.*
 

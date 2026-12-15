@@ -30,12 +30,13 @@ already capture. This is a useful warning for studies that use these measures as
 novelty~\cite{foster2021surprise}: in examination data, they are confounded with where and when an application is
 examined.
 
-\paragraph{Unfamiliarity shifts rejections from anticipation to obviousness}
-Within examiner, unfamiliar applications are less often anticipated and more often found obvious (test:
-\tHtwoA{} for \sect{102}, \tHtwoB{} for \sect{103}). This is Tan's \sect{102} direction~\cite{tan2023road}, now
-significant on our test set. It has a simple reading: an unfamiliar combination of components is less likely to be
-disclosed in full by one earlier document, so examiners who reject it must reach for a combination. Whether these
-\sect{103} rejections reflect hindsight (Tan's teach-away mechanism) cannot be seen in our data.
+\paragraph{Unfamiliar applications are less often anticipated}
+Within examiner, unfamiliar applications are less often rejected under \sect{102} (test: \tHtwoA), Tan's
+direction~\cite{tan2023road}; the sign holds on all three splits but is significant on the test set only. Because
+nearly every rejected claim~1 has exactly one of the two grounds, this is one fact, not two: among rejected claims,
+unfamiliarity goes with obviousness rather than anticipation. One reading, which our data do not test, is that an
+unfamiliar combination of components is less likely to be disclosed in full by a single earlier document. Whether the
+resulting \sect{103} rejections reflect hindsight (Tan's teach-away mechanism) cannot be seen in our data.
 
 \paragraph{Search versus judgment}
 Our retrieval recovers few of the references examiners cite, and model error does not depend on whether it does. With
