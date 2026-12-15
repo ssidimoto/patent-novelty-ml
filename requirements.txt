@@ -14,3 +14,7 @@ google-cloud-bigquery==3.47.1
 google-cloud-bigquery-storage==2.44.0
 pydata-google-auth==1.9.1
 db-dtypes==1.9.0
+# P2 R3 (Arts et al. preprocessing: Snowball stemmer, NLTK stopwords)
+nltk==3.10.4
+# P3 on the cluster (Kuma, /scratch/sidimoha/patent/venv, Python 3.11, CUDA 12.4 wheels)
+# torch==2.5.1  sentence-transformers>=3,<4  transformers>=4.44,<4.48
