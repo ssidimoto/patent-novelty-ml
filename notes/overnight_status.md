@@ -60,3 +60,19 @@ The multi-reference target has only 52 single-reference cases in validation, so 
 3. R3 counts are heavy-tailed. The agent suggests log1p; not applied.
 4. R3 uses grants only. Application text is available on the cluster (`corpus.parquet`) but was not added.
 5. Preregistration and the test run are still to do, with all three present.
+
+## Robustness (validation, core LR; `reports/robustness_*_val.csv`)
+| variant | M3 vs M2 | M4 vs M3 | M6+M5 vs M6 | M7 vs M5 |
+|---|---|---|---|---|
+| temporal split (reference) | +0.009 | +0.004 | +0.011 | +0.057 |
+| no fixed effects | +0.012 | +0.003 (ns) | +0.014 | +0.098 |
+| art unit × half-year FE | +0.009 | +0.005 | +0.013 | +0.062 |
+| drop flagged OAs | +0.006 (ns) | +0.003 (ns) | +0.007 (ns) | +0.054 |
+| application-level labels | +0.007 | +0.003 (ns) | +0.008 | +0.057 |
+| A61B only | +0.017 | +0.008 | +0.019 | +0.025 |
+| H04W only | +0.012 | +0.004 (ns) | +0.018 | +0.090 |
+| random family-grouped split | −0.001 (ns) | +0.001 (ns) | +0.000 (ns) | +0.051 |
+
+- N5 (M7) holds in every variant.
+- The text gains are small, and under a random split they disappear completely. With a random split, the fixed effects already reach 0.687 at M0, so the text signal seems to overlap with time and art-unit information. Discuss before claiming anything about text.
+- N1 (M4 vs M3) is significant only in the reference split, art unit × half-year, and A61B.
