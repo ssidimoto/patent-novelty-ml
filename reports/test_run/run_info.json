@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-12-15T18:25:44",
+  "preregistration_sha256": "783ad7567603de8db13041852767c22ee333c91b3b861d67345006b10f3c96d0",
+  "n_test_labelled": {
+    "core": 5683,
+    "multi": 2304
+  },
+  "targets": [
+    "core",
+    "multi"
+  ],
+  "fe_coverage": {
+    "core": {
+      "ipc_main": 0.0,
+      "art_unit_fe": 0.0371,
+      "half_year": 0.0007
+    },
+    "multi": {
+      "ipc_main": 0.0,
+      "art_unit_fe": 0.0547,
+      "half_year": 0.0035
+    }
+  },
+  "errors": {},
+  "n_boot": 2000,
+  "cv_folds": 5
+}
