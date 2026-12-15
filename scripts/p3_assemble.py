@@ -2,7 +2,7 @@
 
 Inputs (data/processed/parts/): text_r5.parquet, text_n1.parquet, text_n4.parquet.
 density: the R5 count of qualifying prior documents with cosine >= tau, where tau is the grid value closest to
-the median `maxsim` of TRAINING rows (no validation data used); stored as log(1 + count), raw count in
+the median `top10_mean` of TRAINING rows (the similarity of a typical 10th neighbour) (no validation data used); stored as log(1 + count), raw count in
 `density_count`. Runs the leakage checks (src/eval/leakage.py) on the result.
 """
 from __future__ import annotations
@@ -34,12 +34,12 @@ def main():
         .merge(n4, on="app_id", how="left")
     train = d.app_id.isin(set(sl.loc[sl.split == "train", "app_id"]))
     grid = sorted(int(c.split("_")[1]) for c in d.columns if c.startswith("density_") and c[8:].isdigit())
-    med = d.loc[train, "maxsim"].median()
+    med = d.loc[train, "top10_mean"].median()
     tau = min(grid, key=lambda g: abs(g / 100 - med))
     d["density_count"] = d[f"density_{tau}"]
     d["density"] = np.log1p(d["density_count"])
     d["density_tau"] = tau / 100
-    print(f"density threshold: {tau/100} (train median maxsim {med:.3f})")
+    print(f"density threshold: {tau/100} (train median top10_mean {med:.3f})")
     out = d[COLS + [c for c in EXTRA if c in d.columns]]
     corpus = pd.read_parquet(P / "corpus.parquet", columns=["doc_id", "pub_date"]) if (P / "corpus.parquet").exists() \
         else pd.read_parquet(P / "parts/corpus_ids.parquet", columns=["doc_id", "pub_date"])
