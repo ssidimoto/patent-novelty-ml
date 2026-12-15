@@ -26,7 +26,8 @@ EXTRA = ["density_count", "density_tau", "n_prior_docs", "A1_placebo", "n_candid
 
 def main():
     P = ROOT / "data/processed"
-    sl = pd.read_parquet(P / "slice.parquet", columns=["app_id", "filing_date", "first_ctnf_date", "split"])
+    sl = pd.read_parquet(P / "slice.parquet", columns=["app_id", "filing_date", "first_ctnf_date", "split",
+                                                       "claim1_text"])
     r5 = pd.read_parquet(P / "parts/text_r5.parquet")
     n1 = pd.read_parquet(P / "parts/text_n1.parquet")
     n4 = pd.read_parquet(P / "parts/text_n4.parquet")
@@ -40,6 +41,13 @@ def main():
     d["density"] = np.log1p(d["density_count"])
     d["density_tau"] = tau / 100
     print(f"density threshold: {tau/100} (train median top10_mean {med:.3f})")
+    # no claim-1 text (cancelled in the publication or unparsed; none of these rows has a label): the claim-1
+    # vector was embedded from an empty string, so the claim-1 based measures are set to missing
+    no_c1 = d.app_id.map(sl.set_index("app_id").claim1_text.fillna("").str.strip().eq("")).to_numpy()
+    for c in ["maxsim", "top10_mean", "density", "density_count", "exam_maxsim", "exam_maxsim_placebo",
+              "exam_maxsim_max_input_date", "exam_placebo_max_input_date"]:
+        d.loc[no_c1, c] = np.nan if not c.endswith("_date") else pd.NaT
+    print(f"claim-1 measures set to missing for {int(no_c1.sum())} rows without claim-1 text")
     out = d[COLS + [c for c in EXTRA if c in d.columns]]
     corpus = pd.read_parquet(P / "corpus.parquet", columns=["doc_id", "pub_date"]) if (P / "corpus.parquet").exists() \
         else pd.read_parquet(P / "parts/corpus_ids.parquet", columns=["doc_id", "pub_date"])

@@ -1,0 +1,2 @@
+n_train,auroc_own,auroc_placebo,auroc_base,delta_own_vs_placebo,ci_low,ci_high,p_value,delta_own_vs_base,own_vs_base_ci_low,own_vs_base_ci_high,corr_own_placebo,mean_own,mean_placebo,decision
+11642,0.6801,0.6813,0.68,-0.0012,-0.0027,0.0003,0.1159,0.0001,-0.0007,0.001,0.5817,0.95,0.9465,NO-GO

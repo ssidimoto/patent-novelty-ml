@@ -1,0 +1,4 @@
+comparison,metric_a,metric_b,delta,ci_low,ci_high,p_value,n_boot_used,n_skipped,n_clusters
+R0+A1 vs R0+maxsim,0.6791,0.6781,0.001,-0.0048,0.0069,0.7756,2000,0,687
+R0+A1+A2+maxsim vs R0+maxsim,0.6819,0.6781,0.0038,-0.0003,0.0077,0.077,2000,0,687
+H4: R0+own vs R0+colleague placebo,0.6706,0.6743,-0.0037,-0.0065,-0.0008,0.011,2000,0,674

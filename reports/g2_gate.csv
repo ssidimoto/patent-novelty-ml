@@ -1,0 +1,2 @@
+n_apps,share_ref_in_top_k,top20_share_cov,top20_share_cos,median_pct_cov,median_pct_cos,mean_pct_gain_cov_vs_cos,gain_ci_low,gain_ci_high
+3389,0.3101,0.2325,0.1688,0.6,1.0,0.2106,0.1976,0.2229
