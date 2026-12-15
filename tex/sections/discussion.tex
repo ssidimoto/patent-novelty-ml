@@ -1,0 +1,67 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What this says about how examiners assess novelty}
+
+\paragraph{One gist, not two doctrines, as far as we can measure}
+If examiners applied two distinct models of novelty, measures built on each doctrine should separate \sect{102} from
+\sect{103} beyond generic similarity. They do not. Single-reference coverage is associated with \sect{102}, but no more
+than whole-claim similarity; two-reference coverage adds nothing; and at the gate, element coverage found the
+examiner's own reference \emph{less} well than plain similarity. Two readings remain, and our data cannot separate
+them: examiners may in practice collapse both questions into one judgment of ``gist'' similarity, or our element
+matching (sentence embeddings over claim fragments, against half of the examiners' art) is too coarse to see the legal
+distinction. The second reading is at least as likely, and we do not claim the first.
+
+\paragraph{Novelty is mostly in the eye of the examiner}
+The strongest and most stable result is that who examines predicts the type of rejection far better than any property
+of the text: the examiner's and art unit's past rates add \tDMsevenMfive{} AUROC on test, against at most a few
+thousandths for any novelty measure. The gain is larger where the variance analysis puts more weight on examiners
+(H04W), and larger for \sect{103} than for \sect{102} (\tHsixDiff). That fits the legal structure: anticipation is a
+yes/no question about one document, while obviousness is the flexible, judgment-heavy test of KSR~\cite{ksr2007}, where
+examiners have more room to differ~\cite{frakes2017time,lemley2012examiner}. Two cautions. N5 is a benchmark, not a
+mechanism: past rates mix the examiner's style, the art they usually see and the applicants they usually get, and
+assignment is not random. And the observer-relative version of this idea (H4) failed: the examiner's \emph{own} past
+work is no more informative than a colleague's, so what we see is examiner style, not examiner-specific familiarity.
+
+\paragraph{Classic measures encode field and period}
+Without fixed effects, the classic measures add +0.029 on validation; with them, nothing. Fleming familiarity,
+atypicality and new-word counts largely sort applications by technology and time, which the art unit and half-year
+already capture. This is a useful warning for studies that use these measures as stand-alone indicators of
+novelty~\cite{foster2021surprise}: in examination data, they are confounded with where and when an application is
+examined.
+
+\paragraph{Unfamiliarity shifts rejections from anticipation to obviousness}
+Within examiner, unfamiliar applications are less often anticipated and more often found obvious (test:
+\tHtwoA{} for \sect{102}, \tHtwoB{} for \sect{103}). This is Tan's \sect{102} direction~\cite{tan2023road}, now
+significant on our test set. It has a simple reading: an unfamiliar combination of components is less likely to be
+disclosed in full by one earlier document, so examiners who reject it must reach for a combination. Whether these
+\sect{103} rejections reflect hindsight (Tan's teach-away mechanism) cannot be seen in our data.
+
+\paragraph{Search versus judgment}
+Our retrieval recovers few of the references examiners cite, and model error does not depend on whether it does. With
+half of the examiners' art outside our corpus, we cannot say whether rejections are bounded by search; we can only say
+that an automated search over published applications is far from the examiner's.
+
+\subsection{Bridge to peer review}
+The mapping is direct: ``this has been done in paper X'' is a \sect{102}, ``a straightforward combination of A and B''
+is a \sect{103}. If the patent result carries over, reviewer identity should explain more of ``not novel'' verdicts
+than text-based novelty scores, and more for ``incremental combination'' than for ``already done''. It suggests
+calibrating automated novelty checkers against reviewer variance, not only against text.
+
+\subsection{Limitations}
+\begin{itemize}
+\item \emph{Two fields, two years.} A61B and H04W, filed 2011--2012, pre-AIA. Effects differ already between the two
+fields.
+\item \emph{Labels from automated extraction.} The office-action data are machine-extracted; our audit of 50 cases was
+read by AI, not by a human, and 13\% of office actions carry an extraction flag (results are unchanged without them).
+\item \emph{Conditional sample.} The core target conditions on a first non-final rejection; first-action allowances
+(about 6\%) are outside it.
+\item \emph{Adapted measures.} Fleming on IPC as published with a window from 2006; atypicality with the printed
+$\sigma$; new words from grants only, without pre-grant publications. None is a replication.
+\item \emph{Corpus recall.} Our dated prior art contains only about half of the examiners' first-action references,
+which limits N1, N4 and H5.
+\item \emph{Pre-registration after validation.} Two of the four primary comparisons were set after validation, and the
+freeze was decided by one member through an AI agent. The one confirmed result (M7 vs M5) is one of them; its size and
+consistency make chance an unlikely explanation, but it is not a blind confirmation.
+\item \emph{Prediction, not causation.} Examiner assignment is not random in our data; N5 is a benchmark.
+\end{itemize}
