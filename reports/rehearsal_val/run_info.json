@@ -1,0 +1,26 @@
+{
+  "targets": [
+    "core",
+    "multi"
+  ],
+  "n_eval_labelled": {
+    "core": 2533,
+    "multi": 1075
+  },
+  "fe_coverage": {
+    "core": {
+      "ipc_main": 0.0,
+      "art_unit_fe": 0.0288,
+      "half_year": 0.0004
+    },
+    "multi": {
+      "ipc_main": 0.0,
+      "art_unit_fe": 0.0512,
+      "half_year": 0.0009
+    }
+  },
+  "errors": {},
+  "n_boot": 2000,
+  "cv_folds": 5,
+  "seconds": 2556
+}

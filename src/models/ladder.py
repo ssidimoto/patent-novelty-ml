@@ -50,8 +50,12 @@ RUNGS = {
 FE = ["ipc_main", "art_unit_fe", "half_year"]
 FE_INTERACTION = ["ipc_main", "au_half"]
 MIN_LEVEL = 5          # levels with fewer training rows (and unseen levels) share one "infrequent" column
-PRIMARY = [("M2", "M0"), ("M4", "M3"), ("M5", "M4"), ("M6+M5", "M6")]
-SECONDARY = [("M1", "M0"), ("M2", "M1"), ("M3", "M2"), ("M7", "M5"), ("M6+M5", "M5"), ("M6", "M0"),
+# Primary list as frozen in PREREGISTRATION.md (2026-12-15). PLAN §5.3 had M4 vs M3 and M5 vs M4: Gate G2 = NO-GO
+# (fallback: whole-claim maxsim, so M3 vs M2 replaces M4 vs M3) and Gate G3 = NO-GO (M5 vs M4 is not added) moved
+# them to secondary. M7 vs M5 was promoted from secondary after the validation results (disclosed in the prereg).
+# The rung composition is unchanged: the models are the ones validated.
+PRIMARY = [("M2", "M0"), ("M3", "M2"), ("M6+M5", "M6"), ("M7", "M5")]
+SECONDARY = [("M1", "M0"), ("M2", "M1"), ("M4", "M3"), ("M5", "M4"), ("M6+M5", "M5"), ("M6", "M0"),
              ("M6", "R6-a")]
 TEXT_COL = "r6_text_score"
 

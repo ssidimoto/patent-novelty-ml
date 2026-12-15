@@ -88,7 +88,9 @@ def test_feature_file(path, sl, lab):
 
 
 @need
-@pytest.mark.parametrize("target", ["core", "multi", "faom_art"])
+@pytest.mark.parametrize("target", ["core", "multi", pytest.param("faom_art", marks=pytest.mark.xfail(
+    strict=True, reason="DECISIONS 2026-12-15: N4/N5 are dated by the first CTNF, so they are missing for "
+    "first-action allowances; faom_art is not used (G1 = NO-GO) and is not in the test run"))])
 def test_no_feature_is_missing_because_of_the_label(target):
     """Review finding: for faom_art, Lu-based fixed effects were 'NA' exactly for the first-action allowances
     (all y = 0). Every M0 / M6 design column and every fixed effect must be missing at the same rate in both
