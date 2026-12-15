@@ -1,0 +1,18 @@
+rungs available: ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', 'M7']
+fixed-effect levels unseen or infrequent in training (share of val rows): {'ipc_main': 0.0, 'art_unit_fe': 0.029, 'half_year': 0.0}
+rung    n  base_rate  auroc  auroc_ci_low  auroc_ci_high  auprc  auprc_lift  log_loss  brier   C
+  M0 2533      0.548  0.664         0.640          0.688  0.693       1.264     0.650  0.229 NaN
+  M1 2533      0.548  0.666         0.641          0.690  0.697       1.272     0.648  0.228 NaN
+  M2 2533      0.548  0.669         0.644          0.692  0.700       1.277     0.647  0.228 NaN
+  M3 2533      0.548  0.673         0.650          0.695  0.708       1.292     0.646  0.227 NaN
+  M4 2533      0.548  0.679         0.655          0.701  0.715       1.304     0.641  0.225 NaN
+  M5 2533      0.548  0.682         0.659          0.704  0.714       1.303     0.640  0.224 NaN
+  M7 2533      0.548  0.746         0.723          0.767  0.767       1.400     0.593  0.203 NaN
+comparison  primary  delta  ci_low  ci_high  p_value
+  M2 vs M0     True  0.005  -0.006    0.015    0.384
+  M4 vs M3     True  0.005  -0.002    0.012    0.146
+  M5 vs M4     True  0.004  -0.002    0.010    0.237
+  M1 vs M0    False  0.002  -0.007    0.010    0.640
+  M2 vs M1    False  0.003  -0.005    0.011    0.512
+  M3 vs M2    False  0.004  -0.005    0.014    0.377
+  M7 vs M5    False  0.064   0.045    0.083    0.001
