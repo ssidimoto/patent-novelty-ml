@@ -1,0 +1,2 @@
+rung,C,cv_auroc_train,n_val,auroc_val,auroc_estimate,auroc_ci_low,auroc_ci_high,auroc_n_boot_used,auroc_n_skipped,auroc_n_clusters
+R6-b,10.0,0.6801,2533,0.6711,0.6711,0.6497,0.6927,2000,0,687

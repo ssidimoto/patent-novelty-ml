@@ -29,7 +29,7 @@ import torch  # noqa: E402
 
 from src.data.ids import normalize_cited_id  # noqa: E402
 
-TAUS = (0.70, 0.75, 0.80, 0.85, 0.90, 0.95)
+TAUS = (0.90, 0.92, 0.94, 0.95, 0.96, 0.97, 0.98)
 K = 50
 SEED = 20261215
 
