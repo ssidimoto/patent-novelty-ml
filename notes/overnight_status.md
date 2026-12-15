@@ -1,35 +1,62 @@
-# Overnight run, 15–16 Dec 2026 (branch `p2p3-claude`)
+# Overnight run, 15 Dec 2026 (branch `p2p3-claude`)
 
-Kept up to date during the run. Built from `origin/main` (no teammate P3 code there; their P3 code is on
-`origin/p3` and is not used here). Nothing pushed.
+Built from `origin/main`. It has no teammate P3 code: the teammate's P3 is on `origin/p3` and is **not used** here.
+Nothing pushed. No test-set run (`scripts/run_test.py` never called, `data/locked/` never read; the locked test
+part of the examiner history was only *written* there). All new choices are **PROPOSED** in `DECISIONS.md`.
 
-## Where things run
-- Kuma (SCITAS), account `cs-433`, partition `mig24gb` (H100 slices, 24 GB; `h100` is refused for this QoS,
-  `l40s` was full). Work dir `/scratch/sidimoha/patent` (chmod 700): `hupd/` (2004–2015 archives),
-  `code/` (rsync of the repo, no `data/locked/`), `emb/` (embeddings), `logs/`.
-- Local: examiner history, N5, R1–R3, assembly, ladder.
+## Where things ran
+- **Kuma (SCITAS)**, account `cs-433`, partition `mig24gb` (H100 slices, 24 GB). The `h100` partition is
+  refused for this QoS, and `l40s` was full. Work dir `/scratch/sidimoha/patent` (chmod 700):
+  - `hupd/`: archives 2004–2015, 51 GB
+  - `code/`: rsync of the repo, without `data/locked/`
+  - `emb/`: PaECTER embeddings
+  - `logs/`
+  - GPU time used: about 1.5 h.
+- **Local:** examiner history, N5, R1–R3, assembly, gates, hypotheses, ladder.
 
-## Pipeline and status
-| Step | Where | Output | Status |
+## What was built
+| Part | File | Notes |
+|---|---|---|
+| Examiner history (P2) | `data/eval_only/examiner_history.parquet` | 550,771 CTNFs 2008–15, slice examiners; test-split rows in `data/locked/` |
+| N5 | in `features_classic.parquet` | leave-one-out §102/§103 rates (examiner, art unit) before the first CTNF |
+| R1 Fleming, R2 atypicality/peculiarity | in `features_classic.parquet` | IPC, HUPD 2006–2012 publications (windowed variant). R2 is missing for 73%: most applications have one main group |
+| R3 Arts | in `features_classic.parquet` | as-of grants-only variant; preprocessing identical to Arts (2,100/2,100 keyword sets) |
+| Corpus | `corpus.parquet` (cluster only, ~3 GB) | 973,902 HUPD docs; 745,475 prior art (neighbourhood, 2004–12) |
+| R5, N1 (+ placebo), N4 (+ colleague placebo) | `features_text.parquet` | exact date-masked retrieval, K = 50 |
+| R6-b | `reports/r6b_val.csv` | PaECTER claim-1 embedding + LR |
+
+The leakage checks pass on both feature files (`tests/test_leakage_real.py` now runs on them).
+
+## Results (validation unless stated)
+**Ladder, core §102 vs §103-only, logistic regression** (`reports/ladder_val_core_lr.csv`, n = 2,533)
+| Comparison | ΔAUROC | 95% CI | Reading |
 |---|---|---|---|
-| Examiner history (P2) | local | `data/eval_only/examiner_history.parquet` (550,771 CTNFs; test-split rows in `data/locked/`) | done |
-| N5 examiner / art-unit leave-one-out rates | local | `parts/examiner_n5.parquet` | done |
-| Corpus selection | local | `parts/corpus_ids.parquet`: 973,902 docs (745,475 prior art = neighbourhood subclasses, filed 2004–2012; 403,665 docket) | done |
-| Corpus text | Kuma CPU | `data/processed/corpus.parquet` (cluster) | done, 3 min |
-| PaECTER embeddings: claim 1, elements, docs | Kuma GPU | `emb/` | running |
-| Retrieval + R5 + N4 | Kuma GPU | `parts/text_r5`, `n1_candidates`, `text_n4` | queued |
-| Passages + N1 + placebo + G2 | Kuma GPU | `parts/text_n1`, `reports/g2_gate.csv` | queued |
-| R1/R2 (Fleming, Foster) | local agent | `parts/classic_r1r2.parquet` | running |
-| R3 (Arts) | local agent | `parts/classic_r3.parquet` | running |
-| Assembly + leakage checks | local | `features_text.parquet`, `features_classic.parquet` | to do |
-| G3, R6-b | local | `reports/g3_gate_train.csv`, `reports/r6b_val.csv` | to do |
-| Ladder on validation | local | `reports/ladder_val_*` | to do |
+| M2 vs M0 (classic R1–R3) | −0.001 | −0.005, 0.003 | no gain |
+| M3 vs M2 (generic similarity R5) | +0.008 | 0.003, 0.015 | small gain |
+| M4 vs M3 (N1 coverage) | +0.004 | 0.000, 0.008 | borderline (p 0.051) |
+| M5 vs M4 (N4 examiner-relative) | +0.001 | −0.000, 0.003 | none |
+| M6+M5 vs M6 (measures over text) | +0.011 | 0.004, 0.019 | yes |
+| M7 vs M5 (N5 examiner rates) | +0.057 | 0.040, 0.076 | large |
 
-## Facts found on the way
-- Recall bound (threat 14): of the references cited in first CTNFs, 55–60% are corpus documents and
-  47–52% are prior-art corpus documents published before the filing date (`parts/oa_refs.parquet`).
-- CPC is ~0% before 2012 in HUPD; PatentsView bulk downloads return 403 → IPC used (R1/R2).
+Absolute AUROC: M0 0.674 → M5 0.687, M7 0.744; R6-a TF-IDF 0.633, R6-b PaECTER 0.671. LightGBM gives the same picture.
+The multi-reference target has only 52 single-reference cases in validation, so its CIs span 0.50–0.70.
 
-## Waiting for the team (all PROPOSED)
-- Every new measure choice is logged as PROPOSED (see DECISIONS.md once merged from the draft notes).
-- No test-set run. `scripts/run_test.py` never called.
+**Gates (train)**
+- **G2 = NO-GO (proposed).** When the examiner's §102 reference is already in our top 50, element coverage ranks it *worse* than whole-document cosine (top-20% share 46% vs 54%). The "coverage beats cosine" figure on all references is mechanical (`reports/g2_gate_subsets.csv`).
+- **G3 = NO-GO (proposed).** The own-examiner similarity does not beat the colleague placebo (Δ −0.001).
+
+**Hypotheses** (`reports/hypotheses_*.csv`)
+- **H1 core (train):** A1 → §102, +0.14 per SD (p 0.048); A2 ≈ 0 when entered jointly; generic maxsim +0.13 (p < 0.001). On validation, A1 does not beat maxsim (Δ 0.001).
+- **H1 multi (train):** given A1, A2 → multi-reference §103 (+0.80, p 0.003); the net-of-placebo version is not significant.
+- **H2 (Tan):** the §102 sign agrees with −0.768, but the LPM with examiner fixed effects is not significant (train −1.0 pp, p 0.09).
+- **H4:** not supported (G3).
+- **H5:** recall@50 of examiner references is 13% for §102 and 8% for §103 (19–28% among references in the corpus). Model error does not change when the reference is found. Not supported. Ten hand-read cases are in `reports/h5_cases.csv`.
+- **H6:** the examiner rates add more for §103 (+0.070) than for §102 (+0.051). The direction is as predicted, but the CIs overlap.
+- **Recall bound (threat 14):** 47–52% of first-action references are in the prior-art corpus.
+
+## Open items for the team
+1. Confirm or reject the PROPOSED rows (DECISIONS.md, 2026-12-15), including G2 and G3 = NO-GO.
+2. `test_no_feature_is_missing_because_of_the_label[faom_art]` fails (N4/N5 are dated by the first CTNF). This only matters for `faom_art`, which G1 dropped. The fix needs FAOM dates that sit in `data/locked/` for test rows.
+3. R3 counts are heavy-tailed. The agent suggests log1p; not applied.
+4. R3 uses grants only. Application text is available on the cluster (`corpus.parquet`) but was not added.
+5. Preregistration and the test run are still to do, with all three present.
