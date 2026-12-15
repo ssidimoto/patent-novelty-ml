@@ -62,17 +62,24 @@ The multi-reference target has only 52 single-reference cases in validation, so 
 5. Preregistration and the test run are still to do, with all three present.
 
 ## Robustness (validation, core LR; `reports/robustness_*_val.csv`)
-| variant | M3 vs M2 | M4 vs M3 | M6+M5 vs M6 | M7 vs M5 |
-|---|---|---|---|---|
-| temporal split (reference) | +0.009 | +0.004 | +0.011 | +0.057 |
-| no fixed effects | +0.012 | +0.003 (ns) | +0.014 | +0.098 |
-| art unit × half-year FE | +0.009 | +0.005 | +0.013 | +0.062 |
-| drop flagged OAs | +0.006 (ns) | +0.003 (ns) | +0.007 (ns) | +0.054 |
-| application-level labels | +0.007 | +0.003 (ns) | +0.008 | +0.057 |
-| A61B only | +0.017 | +0.008 | +0.019 | +0.025 |
-| H04W only | +0.012 | +0.004 (ns) | +0.018 | +0.090 |
-| random family-grouped split | −0.001 (ns) | +0.001 (ns) | +0.000 (ns) | +0.051 |
+ns = 95% CI includes 0.
 
-- N5 (M7) holds in every variant.
-- The text gains are small, and under a random split they disappear completely. With a random split, the fixed effects already reach 0.687 at M0, so the text signal seems to overlap with time and art-unit information. Discuss before claiming anything about text.
-- N1 (M4 vs M3) is significant only in the reference split, art unit × half-year, and A61B.
+| variant | M2 vs M0 | M3 vs M2 | M4 vs M3 | M5 vs M4 | M6+M5 vs M6 | M7 vs M5 |
+|---|---|---|---|---|---|---|
+| temporal split (reference) | −0.001 ns | +0.009 | +0.004 (p 0.04–0.05, borderline) | +0.001 ns | +0.011 | +0.057 |
+| no fixed effects | **+0.029** | +0.012 | +0.003 ns | −0.001 | +0.014 | +0.098 |
+| art unit × half-year FE | +0.000 ns | +0.009 | +0.005 | +0.001 ns | +0.013 | +0.062 |
+| drop flagged OAs | −0.001 ns | +0.006 ns | +0.003 ns | +0.001 ns | +0.007 ns | +0.054 |
+| application-level labels | +0.001 ns | +0.007 | +0.003 ns | +0.000 ns | +0.008 | +0.057 |
+| A61B only | +0.002 ns | +0.017 | +0.008 | −0.000 ns | +0.019 | +0.025 (CI from +0.001) |
+| H04W only | −0.001 ns | +0.012 | +0.004 ns | **+0.004** | +0.018 | +0.090 |
+| random family-grouped split | −0.000 ns | −0.001 ns | +0.001 ns | −0.001 ns | +0.000 ns | +0.051 |
+
+- **Classic measures (M2 vs M0):** they add nothing once the fixed effects are in. Without fixed effects they add +0.029, so they carry signal that the fixed effects already contain.
+- **N4 (M5 vs M4):** no gain overall. Small but significant in H04W (+0.004); slightly negative without fixed effects.
+- **N1 (M4 vs M3):** borderline in the reference split (p 0.051 in the ladder run, 0.042 here, so bootstrap noise around 0.05). Clearer in art unit × half-year and in A61B.
+- **N5 (M7):** positive in every variant, but its size follows the examiner share of variance (`reports/variance_shares_trainval.csv`):
+  - H04W: examiner share about 21–24%, M7 gain +0.090.
+  - A61B: examiner share about 8%, M7 gain +0.025, with the CI barely above 0.
+- **Text gains:** small everywhere, and gone under a random family-grouped split. With a random split, M0 already reaches 0.687.
+  - *Hypothesis (not tested):* the text signal overlaps with time and art-unit information that a random split exposes to the fixed effects. Discuss before claiming anything about text.
