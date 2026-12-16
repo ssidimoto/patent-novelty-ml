@@ -90,7 +90,105 @@ def macros(comp: dict, metr: dict):
     t = t[(t.target == "core") & (t.by == "subclass") & (t.comparison == "M7 vs M5")].set_index("subset")
     for sub, stem in [("A61B", "Asixone"), ("H04W", "Hzerofour")]:
         out.append(f"\\newcommand{{\\tDMsevenMfive{stem}}}{{{sgn(t.loc[sub, 'delta'])}}}")
+    out += extra_macros()
     write("short_numbers.tex", "\n".join(out))
+
+
+def pval(p: float) -> str:
+    return "<0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def extra_macros() -> list[str]:
+    """Numbers quoted in the prose of the short report, each read from its result file."""
+    m = []
+    add = lambda k, v: m.append(f"\\newcommand{{\\{k}}}{{{v}}}")  # noqa: E731
+    dci = lambda r: f"{sgn(r.delta)} {ci(r.ci_low, r.ci_high)}"  # noqa: E731
+    # yield and sample sizes
+    y = pd.read_csv(REP / "label_yield.csv").set_index("step")
+    tm = pd.read_csv(PH / "metrics_test.csv").set_index("rung")
+    add("sNslice", thou(y.loc["slice applications", "n"]))
+    add("sNctnf", thou(y.loc["with a non-final rejection (CTNF) in Lu et al.", "n"]))
+    add("sNclaimFound", thou(y.loc["claim 1 text found in the publication", "n"]))
+    ntr = int(y.loc["core contrast: §102 or §103 only (train + val only)", "n_train"])
+    nva = int(y.loc["core contrast: §102 or §103 only (train + val only)", "n_val"])
+    add("sNtrainLab", thou(ntr))
+    add("sNcore", thou(ntr + nva + int(tm.loc["M0", "n"])))
+    # field-selection rule
+    ph = pd.read_csv(REP / "phase0_criteria.csv").set_index("ipc_main")
+    for sub, stem in [("A61B", "Asixone"), ("H04W", "Hzerofour")]:
+        add(f"sPhOa{stem}", f"{ph.loc[sub, 'pct_101_oa']:.1f}")
+        add(f"sPhClaim{stem}", f"{ph.loc[sub, 'pct_101_claim1']:.1f}")
+        add(f"sPhShare{stem}", f"{ph.loc[sub, 'pct_102_among_art']:.1f}")
+    # label audit
+    au = pd.read_csv(REP / "audit_claude.csv")
+    ok = au.audit_y_core.notna()
+    from sklearn.metrics import cohen_kappa_score
+    add("sAuditN", str(len(au)))
+    add("sAuditAgree", f"{int((au.y_core[ok].astype(str) == au.audit_y_core[ok].astype(str)).sum())}/{int(ok.sum())}")
+    add("sAuditKappa", f"{cohen_kappa_score(au.y_core[ok].astype(str), au.audit_y_core[ok].astype(str)):.2f}")
+    # robustness on validation (1,000 resamples)
+    rc = pd.read_csv(REP / "robustness_comparisons_val.csv")
+    rv = pd.read_csv(REP / "robustness_val.csv")
+    nofe, rand = "no fixed effects (claim scope only in M0)", "random family-grouped split"
+    g = lambda var, comp: rc[(rc.variant == var) & (rc.comparison == comp)].iloc[0]  # noqa: E731
+    add("sNoFEClassic", dci(g(nofe, "M2 vs M0")))
+    add("sRandRfive", dci(g(rand, "M3 vs M2")))
+    add("sRandNfive", dci(g(rand, "M7 vs M5")))
+    add("sRandAUCMzero", f"{rv[(rv.variant == rand) & (rv.rung == 'M0')].auroc.iloc[0]:.3f}")
+    add("sRobBoot", thou(g(rand, "M7 vs M5").n_boot_used))
+    # pre-registered ladder on test subsets
+    t = pd.read_csv(REP / "test_run" / "comparisons_test.csv")
+    t = t[t.target == "core"]
+    for sub, stem in [("A61B", "Asixone"), ("H04W", "Hzerofour"), ("2012Q3", "Qthree"), ("2012Q4", "Qfour"),
+                      ("no_claim1_101", "NoOneZeroOne"), ("unflagged", "Unflagged")]:
+        for comp, cstem in [("M7 vs M5", "Nfive"), ("M3 vs M2", "Rfive")]:
+            add(f"sSub{cstem}{stem}", dci(t[(t.subset == sub) & (t.comparison == comp)].iloc[0]))
+    # gates
+    g2 = pd.read_csv(REP / "g2_gate_subsets.csv").set_index("subset")
+    al, fa = g2.loc["all forced refs (PLAN definition)"], g2.loc["ref already in top 50 (fair)"]
+    add("sGtwoN", thou(al.n_apps)); add("sGtwoFairN", thou(fa.n_apps))
+    add("sGtwoCovAll", f"{100 * al.top20_share_cov:.0f}"); add("sGtwoCosAll", f"{100 * al.top20_share_cos:.0f}")
+    add("sGtwoCovFair", f"{100 * fa.top20_share_cov:.0f}"); add("sGtwoCosFair", f"{100 * fa.top20_share_cos:.0f}")
+    add("sGtwoGap", f"{sgn(fa.mean_gain_cov_vs_cos)} {ci(fa.ci_low, fa.ci_high)}")
+    g3 = pd.read_csv(REP / "g3_gate_train.csv").iloc[0]
+    add("sGthreeN", thou(g3.n_train))
+    add("sGthreeOwnNone", f"{sgn(g3.delta_own_vs_base)} {ci(g3.own_vs_base_ci_low, g3.own_vs_base_ci_high)}")
+    add("sGthreeCorr", f"{g3.corr_own_placebo:.2f}")
+    # H1, descriptive (joint logit on train; prediction on validation)
+    h = pd.read_csv(REP / "hypotheses_h1_core_train.csv")
+    h = h[h.subclass == "pooled"].set_index("term")
+    add("sHoneN", thou(h.loc["A1", "n"]))
+    for term, stem in [("A1", "Aone"), ("A2", "Atwo"), ("maxsim", "Maxsim")]:
+        add(f"sHone{stem}", f"{sgn(h.loc[term, 'coef'], 2)}")
+        add(f"sHone{stem}P", pval(h.loc[term, "p"]))
+    add("sHoneAoneCI", ci(h.loc["A1", "ci_low"], h.loc["A1", "ci_high"]))
+    hp = pd.read_csv(REP / "hypotheses_prediction_deltas_val.csv").set_index("comparison")
+    add("sHonePred", dci(hp.loc["R0+A1 vs R0+maxsim"]))
+    hm = pd.read_csv(REP / "hypotheses_h1_multi_train.csv")
+    hm = hm[hm.subclass == "pooled"].set_index("term")
+    add("sHoneMultiN", thou(hm.loc["A2", "n"]))
+    add("sHoneMultiAtwo", sgn(hm.loc["A2", "coef"], 2)); add("sHoneMultiAtwoP", pval(hm.loc["A2", "p"]))
+    add("sHoneMultiNet", sgn(hm.loc["A2_net", "coef"], 2)); add("sHoneMultiNetP", pval(hm.loc["A2_net", "p"]))
+    # corpus recall (train and validation)
+    rcl = pd.read_csv(REP / "hypotheses_h5_recall.csv")
+    lo, hi = 100 * rcl.in_prior_art.min(), 100 * rcl.in_prior_art.max()
+    add("sRecallRange", f"{lo:.0f}--{hi:.0f}")
+    r102 = rcl[rcl.action_type == 102].recall_at_50
+    add("sRecallTopFifty", f"{100 * r102.min():.0f}--{100 * r102.max():.0f}" if round(100 * r102.min()) != round(100 * r102.max()) else f"{100 * r102.mean():.0f}")
+    # variance shares (train + validation)
+    v = pd.read_csv(REP / "variance_shares_trainval.csv")
+    vv = lambda sub, out, col: v[(v.subset == sub) & (v.outcome == out)][col].iloc[0]  # noqa: E731
+    add("sVarN", thou(vv("pooled", "y102", "n"))); add("sVarNexa", str(int(vv("pooled", "y102", "n_examiners"))))
+    add("sVarExaOneZeroTwo", f"{100 * vv('pooled', 'y102', 'share_examiner'):.1f}")
+    add("sVarExaOneZeroThree", f"{100 * vv('pooled', 'y103', 'share_examiner'):.1f}")
+    add("sVarAUOneZeroTwo", f"{100 * vv('pooled', 'y102', 'share_art_unit'):.1f}")
+    add("sVarAUOneZeroThree", f"{100 * vv('pooled', 'y103', 'share_art_unit'):.1f}")
+    for sub, stem in [("A61B", "Asixone"), ("H04W", "Hzerofour")]:
+        vals = [100 * vv(sub, o, "share_examiner") for o in ["y102", "y103"]]
+        add(f"sVarRange{stem}", f"{min(vals):.0f}--{max(vals):.0f}")
+    # H6 sample (test)
+    add("sHsixN", thou(pd.read_csv(REP / "test_run" / "h6_test.csv").n_eval.iloc[0]))
+    return m
 
 
 def cell(r) -> str:

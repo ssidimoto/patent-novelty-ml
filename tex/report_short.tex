@@ -30,8 +30,8 @@
 \begin{abstract}
 Patent examiners reject claims for lack of novelty in two legally distinct ways: anticipation by a single earlier
 document (\sect{102}) or obviousness of a combination (\sect{103}). We ask whether the novelty of an application's text
-predicts which of the two its first claim receives. On 26{,}810 U.S.\ applications filed in 2011--2012 in medical
-devices and wireless networks, we compare a baseline that knows only the form of the application and where and when it
+predicts which of the two its first claim receives. On \sNslice{} U.S.\ applications filed in 2011--2012 in medical
+devices and wireless networks (\sNcore{} whose first claim received one of the two), we compare a baseline that knows only the form of the application and where and when it
 is examined (test AUROC \tAUCMzero) with three groups of measures: classic novelty measures from the literature,
 measures aimed at the two legal tests (embedding similarity to dated prior art and a new element-by-element coverage),
 and measures of the examiner (a new examiner-relative familiarity and the examiner's past rejection rates). In a
@@ -53,7 +53,9 @@ Novelty measures were built mostly to predict impact: citations, prizes, new
 technologies~\cite{fleming2001recombinant,uzzi2013atypical,arts2021nlp}. Against examination outcomes they do modestly:
 new-word measures separate patents granted from those rejected abroad with AUC 0.59--0.63~\cite{arts2021nlp}, and
 similarity to prior art predicts \sect{102} rejections with AUROC about 0.62--0.64~\cite{gao2022aiseer}. Tan shows that,
-within examiner, unfamiliar applications receive fewer \sect{102} rejections~\cite{tan2023road}. No study we know of
+within examiner, unfamiliar applications receive fewer \sect{102} rejections~\cite{tan2023road}. In science,
+evaluators rate proposals lower the closer these are to their own expertise~\cite{boudreau2016frontier}, which
+suggests measuring novelty relative to the observer~\cite{foster2021surprise}. No study we know of
 asks whether novelty measures separate \sect{102} from \sect{103}.
 
 We ask: \emph{from what is known before the first office action, does the novelty of an application predict whether
@@ -71,60 +73,83 @@ held-out test set; the per-group comparisons we present were added afterwards, a
 % ===========================================================================================================
 \section{Data}
 
-\textbf{Sources.} Application text \emph{as published} comes from HUPD~\cite{suzgun2023hupd}; the grounds of rejection
-of each claim at each office action from the USPTO Office Action dataset~\cite{lu2017officeaction}; continuity and
-priority links from PatEx~\cite{graham2018patex}.
+\textbf{Sources.} Application text \emph{as published} (title, abstract, claims), examiner and IPC codes come from
+HUPD~\cite{suzgun2023hupd}; the grounds of rejection of each claim at each office action from the USPTO Office Action
+Research Dataset~\cite{lu2017officeaction}; continuity and priority links from PatEx~\cite{graham2018patex}.
 
-\textbf{Slice.} Original, pre-AIA utility applications filed 2011--2012 with main IPC A61B (medical devices) or H04W
-(wireless networks): 26{,}810 applications after families. We chose these two subclasses by a pre-set rule (enough
-applications, balanced grounds, few subject-matter rejections on claim~1).
+\textbf{Slice.} Original (no continuation or divisional), pre-AIA utility applications filed 2011--2012 with main IPC
+A61B (medical devices) or H04W (wireless networks): \sNslice{} applications after removing later members of families
+that started earlier. A rule fixed in advance chose the two subclasses: enough applications, balanced grounds
+(\sect{102} is \sPhShareAsixone\% of prior-art rejections in A61B and \sPhShareHzerofour\% in H04W), mostly U.S.\
+citations, and few subject-matter (\sect{101}) rejections. Both pass the last criterion on claim~1 (\sPhClaimAsixone\%
+and \sPhClaimHzerofour\%) but not across whole office actions (\sPhOaAsixone\% and \sPhOaHzerofour\% against a 10\%
+bar), a figure inflated because the office-action data code double patenting as \sect{101}.
 
-\textbf{Label.} Claim~1 at the first non-final rejection: \sect{102} (1) if it carries a \sect{102} rejection,
-\sect{103} only (0) if it carries \sect{103} and no \sect{102}. Claim~1s without a prior-art rejection, cancelled, or not
-the text we observe are excluded.
+\textbf{Label.} The unit is claim~1 at the first non-final rejection. \sNctnf{} applications have one in the
+office-action data, and claim~1 is usable (not cancelled, text found in the publication) for \sNclaimFound. The label
+is \sect{102} (1) if claim~1 carries a \sect{102} rejection and \sect{103} only (0) if it carries a \sect{103} and no
+\sect{102}. The \sNcore{} claim~1s with one of the two form our sample; those without a prior-art rejection are
+excluded. Five AI readers (Claude sub-agents) that did not see our labels checked \sAuditN{} training first actions
+against the office-action letters: the label agrees in \sAuditAgree{} cases ($\kappa=\sAuditKappa$). No human audit
+was done.
 
-\textbf{Split.} Temporal and grouped by patent family: train before 2012-04-01 (11{,}696 labelled), validation
-2012-04-01 to 2012-06-30 (\vN), test from 2012-07-01 (\tN; \tBase\% \sect{102}). Cited documents and test labels
-were kept out of every feature; automated tests check this on the real files.
+\textbf{Split and leakage.} The split is temporal and grouped by patent family (continuity, foreign priority and
+near-duplicate abstracts): train before 2012-04-01 (\sNtrainLab{} labelled claim~1s), validation 2012-04-01 to
+2012-06-30 (\vN), test from 2012-07-01 (\tN; \tBase\% \sect{102}). Every feature carries a date that must precede the
+decision it predicts (the filing date for text measures, the first action for examiner measures); automated tests
+check this, the family separation and the absence of outcome columns on the real files. The test labels were locked
+and read once, by one guarded function, for the pre-registered analysis; the post hoc comparisons reuse the labels it
+saved.
 
 % ===========================================================================================================
 \section{Method}
 
-\textbf{Baseline (M0).} A logistic regression that does not read the text. It uses the form of the application (claim-1
-length, number of claims and independent claims, number of IPC codes, small entity, foreign priority, PCT entry) and
-fixed effects for the subclass, the \emph{art unit} (the examiner team, about 350 in our data) and the half-year of the
-first office action. Every other model is M0 plus one group of measures. The regularisation is chosen by 5-fold
-cross-validation on training rows grouped by family.
+\textbf{Baseline (M0).} A logistic regression that does not read the text. It uses the form of the application
+(claim-1 length~\cite{kuhn2019scope}, numbers of claims, independent claims and IPC codes, small entity, foreign
+priority, PCT entry) and additive fixed effects for the subclass, the \emph{art unit} (the examiner team, about 350 in
+our data) and the half-year of the first action. Every other model is M0 plus one group of measures. Features are
+standardised; a missing value is set to the median and flagged by an indicator; fixed-effect levels with fewer than
+five training rows share one column (such art units cover \tFEcovAU\% of test rows). The regularisation is chosen by
+5-fold cross-validation on training rows grouped by family; for the test, models are refit on train and validation.
 
-\textbf{Classic novelty.} Fleming's familiarity of the application's technology codes and of their
-combination~\cite{fleming2001recombinant}; atypicality and peculiarity of its code pairs on the co-occurrence network
-of earlier applications~\cite{foster2021surprise,fleming2004science}; and Arts et al.'s counts of words, bigrams and
-word pairs absent from every earlier U.S.\ patent~\cite{arts2021nlp}. All are computed \emph{as of} the filing date and
-are adaptations, not exact replications (IPC as published, a window from 2006, granted patents only).
+\textbf{Classic novelty (R1--R3).} Fleming's familiarity~\cite{fleming2001recombinant}: the time-discounted past use
+(5-year decay) of the application's IPC codes and of their exact combination. Atypicality and peculiarity of its code
+pairs on the co-occurrence network of earlier applications~\cite{foster2021surprise,fleming2004science}; both need two
+main groups and are missing for most of the slice. Arts et al.'s counts of words, bigrams and word pairs absent from
+every earlier U.S.\ patent~\cite{arts2021nlp}, with their preprocessing but first appearances recomputed by issue date.
+All are computed \emph{as of} the filing date and are adaptations, not replications: IPC as published with a window
+from 2006, and prior text from granted patents only.
 
-\textbf{\sect{102}/\sect{103} measures.} We embed claim~1 and 745{,}475 HUPD applications (filed
-2004--2012, in the 15 subclasses examiners cite most) with PaECTER~\cite{ghosh2024paecter} and retrieve the 50 nearest documents published before the filing date.
-\emph{Generic similarity} (R5): the maximum cosine, the mean of the top 10, and the number of very close documents.
-\emph{Doctrine-mapped coverage} (N1, new): claim~1 is split into elements $e_1,\dots,e_m$; each element is scored
-against the passages of each retrieved document, $s(e,d)=\max_{p\in d}\cos(v_e,v_p)$. Single-reference coverage, the
-\sect{102} proxy, is $A_1=\max_d \operatorname{softmin}_e s(e,d)$ (mean of the two weakest elements: one missing
-element breaks anticipation); two-reference coverage, the \sect{103} proxy, is
-$A_2=\max_{d\neq d'}\operatorname{softmin}_e \max(s(e,d),s(e,d'))$.
+\textbf{\sect{102}/\sect{103} measures.} We embed claim~1 and 745{,}475 HUPD applications (filed 2004--2012, in the 15
+subclasses examiners cite most) with PaECTER~\cite{ghosh2024paecter} and retrieve the 50 nearest documents published
+before the filing date, outside the application's own family. This corpus holds \sRecallRange\% of the references
+examiners cite at the first action. \emph{Generic similarity} (R5): the maximum cosine, the mean of the top 10, and
+$\log(1+\#\{d:\cos\ge 0.96\})$. \emph{Doctrine-mapped coverage} (N1, new): claim~1 is split into at most 12 elements
+$e_1,\dots,e_m$ (preamble, semicolons, ``wherein''); each element is scored against the passages (abstract, claims) of
+each retrieved document, $s(e,d)=\max_{p\in d}\cos(v_e,v_p)$. Single-reference coverage, the \sect{102} proxy, is
+$A_1=\max_d \operatorname{softmin}_e s(e,d)$, where the softmin is the mean of the two weakest elements (one missing
+element breaks anticipation). Two-reference coverage, the \sect{103} proxy, is
+$A_2=\max_{d\neq d'}\operatorname{softmin}_e \max(s(e,d),s(e,d'))$ over the 1{,}225 pairs. A maximum over pairs is
+inflated by selection, so $A_2$ has a placebo: the same score against the candidates of five random applications of
+the same subclass and year.
 
 \textbf{Examiner measures.} \emph{Examiner-relative familiarity} (N4, new): the maximum similarity of claim~1 to the
-examiner's own experience before the first action (the applications they examined and the references they cited).
-\emph{Examiner history} (N5): the shares of earlier first actions with a \sect{102} and with a \sect{103}, for the
-examiner and for the art unit, counted strictly before the decision.
+examiner's experience before the first action (the applications they acted on and the references they cited).
+\emph{Examiner history} (N5): leave-one-out shares of earlier first actions with a \sect{102} and with a \sect{103},
+for the examiner and for the art unit, over actions mailed strictly before the focal one (missing below five), taken
+from 550{,}771 first actions of 2008--2015. N5 is not a novelty measure but a benchmark for ``who examines''.
 
 \textbf{Gates.} \emph{G2} (for N1): force the examiner's own \sect{102} reference into the candidates; coverage must
-rank it in the top 20\% and better than whole-document cosine. \emph{G3} (for N4): own-examiner familiarity must predict
-better than the same measure computed on a colleague's experience in the same art unit, matched in size.
+rank it in the top 20\% and better than whole-document cosine. \emph{G3} (for N4): own-examiner familiarity must
+predict better, out of fold, than the same measure computed on a colleague's experience in the same art unit,
+subsampled to the same size. A failed gate withdraws the measure's claims.
 
 \textbf{Evaluation.} AUROC, with 95\% confidence intervals from 2{,}000 bootstrap resamples of whole examiners
 (applications of one examiner are not independent); differences are paired. We set in advance that a gain is meaningful
 if \dauc{} $\ge +0.02$ with a CI excluding 0. Label, split, models and comparisons were frozen before the single test
-run, in which the measures entered as a cumulative ladder. The group comparisons below, each group added to M0 alone,
-were defined after that run and computed once: they are post hoc, and they lead to the same conclusion as the
+run, in which the measures entered as a cumulative ladder (M1 adds R1 to M0, M2 adds R2--R3, M3 R5, M4 N1, M5 N4, M7
+N5); $p$-values of its four primary comparisons are Holm-adjusted. The group comparisons below, each group added to M0
+alone, were defined after that run and computed once: they are post hoc, and they lead to the same conclusion as the
 pre-registered ladder about which groups clear the +0.02 bar.
 
 % ===========================================================================================================
@@ -146,32 +171,52 @@ about the type of rejection than its wording.
 
 \textbf{Classic novelty: no gain.} Adding Fleming familiarity, atypicality, peculiarity and new words to M0 changes the
 test AUROC by \gtDClassic{} \gtDciClassic{} (Table~\ref{tab:groups}). These measures do carry signal: without the
-fixed effects they add +0.029 on validation. But it is the signal the art unit and the period already hold: they sort
-applications by technology and time.
+fixed effects they add \sNoFEClassic{} on validation. But it is the signal the art unit and the period already hold:
+they sort applications by technology and time.
 
 \textbf{\sect{102}/\sect{103} measures: H1 not supported.} Generic similarity adds \gtDRfive{} \gtDciRfive{} on test in
 the post hoc comparison (uncorrected) and \tDMthreeMtwo{} \tDciMthreeMtwo{} ($p=\tPMthreeMtwo$) in the pre-registered
-ladder: at most a marginal gain, far below the +0.02 bar. Doctrine-mapped coverage adds \gvDNone{} on
-validation but only \gtDNone{} \gtDciNone{} on test, and the two together \gtDRfiveNone{} \gtDciRfiveNone. On training
-data, single-reference coverage
-$A_1$ is associated with \sect{102} (+0.14 per SD, $p=0.048$), but no more than plain maximum similarity (+0.12), and
-two-reference coverage adds nothing. Gate G2 failed (Table~\ref{tab:gates}). Over all forced references, coverage looks
-better than cosine, but only mechanically: a reference that retrieval missed ranks last by cosine by construction.
-Where the reference was already among the 50 retrieved documents, coverage ranks it \emph{worse} than cosine (top-20\%
-share 46\% vs 54\%).
+ladder: at most a marginal gain, far below the +0.02 bar. It is not stable either: in the ladder it is
+\sSubRfiveQthree{} in the first test quarter and \sSubRfiveQfour{} in the second, and on validation it vanishes under a
+random family-grouped split (\sRandRfive), where M0 alone reaches \sRandAUCMzero: part of what similarity adds is
+time. Doctrine-mapped coverage adds \gvDNone{} on validation but only \gtDNone{} \gtDciNone{} on test (\tDMfourMthree{}
+over similarity in the ladder), and the two together \gtDRfiveNone{} \gtDciRfiveNone.
+
+Descriptively, in a joint logit on training data (per SD, with the controls, subclass and half-year dummies and
+examiner-clustered errors; n = \sHoneN), single-reference coverage $A_1$ is associated with \sect{102}
+(\sHoneAone, $p=\sHoneAoneP$), and so is maximum similarity in the same model (\sHoneMaxsim, $p$\,\sHoneMaxsimP);
+two-reference coverage $A_2$ is not (\sHoneAtwo, $p=\sHoneAtwoP$). On validation, $A_1$ predicts no better than
+maximum similarity (\dauc{} \sHonePred). Within \sect{103}-only claims, $A_2$ is associated with rejections that cite
+several references (\sHoneMultiAtwo{} per SD, $p=\sHoneMultiAtwoP$, n = \sHoneMultiN), but not once its placebo is
+subtracted (\sHoneMultiNet, $p=\sHoneMultiNetP$): the association is the selection effect of a maximum over pairs.
 
 \input{generated/tab_gates_short.tex}
 
-\textbf{Examiner: N4 null, N5 strong, H6 supported.} Examiner-relative familiarity failed G3: a colleague's
-experience predicts as well as the examiner's own (Table~\ref{tab:gates}), and N4 adds \gtDNfour{} on test. The
-examiner's and art unit's past rates, in contrast, add \gtDNfive{} \gtDciNfive, above the +0.02 bar
-(Fig.~\ref{fig:groups}); the pre-registered ladder gives the same gain on top of all the measures (\tDMsevenMfive{}
-\tDciMsevenMfive, Holm $p=\tPholmMsevenMfive$), in both subclasses and both test quarters. The gain is larger where
-examiners differ more, H04W (\tDMsevenMfiveHzerofour) rather than A61B (\tDMsevenMfiveAsixone; Fig.~\ref{fig:examiner}b):
-in a mixed logit, the examiner accounts for 21--24\% of the latent
-variance in H04W and 6--8\% in A61B. As H6 predicts, it is larger for \sect{103} than for \sect{102}: the rates add
-\tHsixA{} for ``claim~1 has a \sect{102}'' and \tHsixB{} for ``has a \sect{103}'', a difference of \tHsixDiff{}
-(Fig.~\ref{fig:examiner}a; validation \vHsixDiff).
+Gate G2 failed (Table~\ref{tab:gates}). Over all \sGtwoN{} forced references, coverage looks better than cosine, but
+only mechanically: a reference that retrieval missed ranks last by cosine by construction. Where the reference was
+already among the 50 retrieved documents (\sGtwoFairN{} applications), coverage ranks it \emph{worse} than cosine
+(top-20\% share \sGtwoCovFair\% vs \sGtwoCosFair\%; mean percentile gain \sGtwoGap). Retrieval is itself a bottleneck:
+its top 50 contains only \sRecallTopFifty\% of the examiners' \sect{102} references.
+
+\textbf{Examiner: N4 null, N5 strong, H6 supported.} Examiner-relative familiarity failed G3: out of fold on
+\sGthreeN{} training applications, a colleague's experience predicts as well as the examiner's own
+(Table~\ref{tab:gates}), N4 adds nothing over the model without it (\sGthreeOwnNone), and the two versions correlate at
+\sGthreeCorr. On test, N4 adds \gtDNfour{} to M0 and \tDMfiveMfour{} in the ladder. The examiner's and art unit's past
+rates, in contrast, add \gtDNfive{} \gtDciNfive, above the +0.02 bar (Fig.~\ref{fig:groups}). The pre-registered
+ladder gives the same gain on top of all other measures (\tDMsevenMfive{} \tDciMsevenMfive, Holm $p=\tPholmMsevenMfive$),
+and the gain holds in every test subset defined before the run: A61B \sSubNfiveAsixone, H04W \sSubNfiveHzerofour,
+first quarter \sSubNfiveQthree, second quarter \sSubNfiveQfour, claim~1s without a \sect{101} rejection
+\sSubNfiveNoOneZeroOne, and office actions without a data-quality flag \sSubNfiveUnflagged. On validation it survives
+a random family-grouped split (\sRandNfive; robustness intervals from \sRobBoot{} resamples).
+
+The gain follows how much examiners differ. In a mixed logit with crossed random intercepts for examiner and art unit
+(train and validation, the \sVarNexa{} examiners with at least 20 applications, n = \sVarN), the examiner accounts for
+\sVarExaOneZeroTwo\% of the latent variance of a \sect{102} on claim~1 and \sVarExaOneZeroThree\% of a \sect{103}; the
+art unit for \sVarAUOneZeroTwo\% and \sVarAUOneZeroThree\%. The examiner share is \sVarRangeHzerofour\% in H04W and
+\sVarRangeAsixone\% in A61B (Fig.~\ref{fig:examiner}b), and the gain is larger in H04W. As H6 predicts, the examiner
+matters more for \sect{103}. On the test set (n = \sHsixN, claim~1s without a prior-art rejection counted as zeros),
+the rates add \tHsixA{} to M0 for ``claim~1 has a \sect{102}'' and \tHsixB{} for ``has a \sect{103}'', a difference of
+\tHsixDiff{} under one shared bootstrap (Fig.~\ref{fig:examiner}a; validation \vHsixDiff).
 
 \begin{figure}[t]
 \centering
@@ -188,23 +233,27 @@ validation and test. (b) Share of the latent variance due to the examiner (mixed
 each doctrine should separate \sect{102} from \sect{103}. They do not, and the examiner's identity does. Novelty, as
 examiners apply it, is visible far more in who examines than in the text, and most where the law leaves room for
 judgment: obviousness is the flexible test of KSR~\cite{ksr2007} and the most time-intensive one for
-examiners~\cite{frakes2017time}. The examiner history is a benchmark, not a mechanism: it mixes the examiner's style,
-the art they usually see and the applicants they usually get, and the failure of N4 shows it is not familiarity with
-their own past work.
+examiners~\cite{frakes2017time}. This fits the evidence that who examines shapes outcomes: examiner characteristics
+shape grant rates~\cite{lemley2012examiner}, and examiners, not applicants, supply most of the art used in
+rejections~\cite{alcacer2009citations,cotropia2013citations}. The examiner history is a benchmark, not a mechanism: it
+mixes the examiner's style, the art they usually see and the applicants they usually get, and the failure of N4 shows
+it is not familiarity with their own past work.
 
 \textbf{Why the novelty measures fail.} Three reasons, which our data cannot fully separate.
 (i) \emph{The target.} Both classes were already rejected: we compare two ways of not being novel, while the measures
 were designed to separate the novel from the ordinary.
-(ii) \emph{Absorption.} Field and period, held by the fixed effects, already carry what the classic measures know.
-(iii) \emph{What we can see.} Only about half of the references examiners cite are in our dated corpus (U.S.\ applications
-of 2004--2012 in 15 subclasses: no older patents, no foreign documents, no non-patent literature), and generic embeddings compare topics, not legal element-by-element
-correspondence. A failed H1 may therefore reflect our measure as much as the examiners.
+(ii) \emph{Absorption.} Field and period, held by the fixed effects, already carry what the classic measures know, and
+part of what similarity adds is time.
+(iii) \emph{What we can see.} Only about half of the references examiners cite are in our dated corpus (U.S.\
+applications of 2004--2012 in 15 subclasses: no older patents, no foreign documents, no non-patent literature), and
+generic embeddings compare topics, not legal element-by-element correspondence. A failed H1 may therefore reflect our
+measure as much as the examiners.
 
-\textbf{Limitations.} Two fields and two filing years. Labels come from automated extraction; we audited 50 office
-actions with AI readers (Claude), not by hand. The sample is conditional on a first rejection. Two of the pre-registered
-primary comparisons were set after validation, among them the examiner history, and the decisions at the freeze were
-taken by one team member through a delegated AI agent. The group comparisons are post hoc. Examiner assignment is not
-random, so all results are predictive, not causal.
+\textbf{Limitations.} Two fields and two filing years. Labels come from automated extraction, audited by AI readers,
+not by hand. The sample is conditional on a first rejection. Two of the pre-registered primary comparisons were set
+after validation, among them the examiner history, and the decisions at the freeze were taken by one team member
+through a delegated AI agent. The group comparisons are post hoc. Examiner assignment is not random, so all results
+are predictive, not causal.
 
 % ===========================================================================================================
 \section{Conclusion}
