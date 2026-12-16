@@ -126,6 +126,10 @@ def extra_macros() -> list[str]:
     add("sAuditN", str(len(au)))
     add("sAuditAgree", f"{int((au.y_core[ok].astype(str) == au.audit_y_core[ok].astype(str)).sum())}/{int(ok.sum())}")
     add("sAuditKappa", f"{cohen_kappa_score(au.y_core[ok].astype(str), au.audit_y_core[ok].astype(str)):.2f}")
+    ok2 = au.audit_y_text.notna() & (au.audit_y_text.astype(str) != "excluded")
+    yt, at = au.y_core[ok2].astype(str), au.audit_y_text[ok2].astype(str)
+    add("sAuditTextAgree", f"{int((yt == at).sum())}/{int(ok2.sum())}")
+    add("sAuditTextKappa", f"{cohen_kappa_score(yt, at):.2f}")
     # robustness on validation (1,000 resamples)
     rc = pd.read_csv(REP / "robustness_comparisons_val.csv")
     rv = pd.read_csv(REP / "robustness_val.csv")
@@ -202,6 +206,12 @@ def extra_macros() -> list[str]:
     add("sLgbmClassic", dci(lg.loc["M2 vs M0"]))
     add("sLgbmRfive", dci(lg.loc["M3 vs M2"]))
     add("sLgbmNfive", dci(lg.loc["M7 vs M5"]))
+    # multi-reference target (exploratory): the N5 step of the ladder on test
+    tm2 = pd.read_csv(REP / "test_run" / "comparisons_test.csv")
+    r = tm2[(tm2.target == "multi") & (tm2.subset == "pooled") & (tm2.comparison == "M7 vs M5")].iloc[0]
+    add("sMultiNfive", dci(r))
+    mm = pd.read_csv(REP / "test_run" / "metrics_test.csv")
+    add("sMultiN", thou(mm[(mm.target == "multi") & (mm.subset == "pooled") & (mm.rung == "M0")].n.iloc[0]))
     # H6 sample (test)
     add("sHsixN", thou(pd.read_csv(REP / "test_run" / "h6_test.csv").n_eval.iloc[0]))
     return m
@@ -304,7 +314,7 @@ def tab_robust():
     body = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Robustness of the two gains that are not null in the pre-registered ladder: generic similarity R5 "
+        r"\caption{Robustness of two steps of the pre-registered ladder: generic similarity R5 "
         r"(M3 vs M2) and examiner history N5 (M7 vs M5), \dauc{} [95\% CI]. Test subsets were defined before the test "
         r"run.}",
         r"\label{tab:robust}",

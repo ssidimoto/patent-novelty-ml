@@ -91,8 +91,9 @@ office-action data, and claim~1 is usable (not cancelled, text found in the publ
 is \sect{102} (1) if claim~1 carries a \sect{102} rejection and \sect{103} only (0) if it carries a \sect{103} and no
 \sect{102}. The \sNcore{} claim~1s with one of the two form our sample; those without a prior-art rejection are
 excluded. Five AI readers (Claude sub-agents) that did not see our labels checked \sAuditN{} training first actions
-against the office-action letters: the label agrees in \sAuditAgree{} cases ($\kappa=\sAuditKappa$). No human audit
-was done.
+against the office-action letters: the label agrees with the rule as defined in \sAuditAgree{} cases ($\kappa=\sAuditKappa$) and with what
+the letter says about the claim-1 text in \sAuditTextAgree{} ($\kappa=\sAuditTextKappa$; both misses are claims without a
+prior-art rejection, outside our sample). No human audit was done.
 
 \textbf{Split and leakage.} The split is temporal and grouped by patent family (continuity, foreign priority and
 near-duplicate abstracts): train before 2012-04-01 (\sNtrainLab{} labelled claim~1s), validation 2012-04-01 to
@@ -210,8 +211,8 @@ rejections on claim~1 and without office actions flagged for extraction problems
 family-grouped split on validation (Table~\ref{tab:robust}). The full ladder M7 reaches AUROC \tAUCMseven{}
 \tAUCciMseven, and its probabilities are better too: from M0 to M7 the Brier score falls from \sBrierMzero{} to
 \sBrierMseven{} and the log-loss from \sLoglossMzero{} to \sLoglossMseven. Exploratorily, the examiner history also
-helps to predict whether a \sect{103}-only rejection combines several references (test base rate \tMultiBase\%): M0
-reaches \xtMultiAUCMzero, M7 \xtMultiAUCMseven.
+helps to predict whether a \sect{103}-only rejection combines several references (test n = \sMultiN, base rate
+\tMultiBase\%): it adds \sMultiNfive{} on top of all other measures (M7 vs M5).
 
 \input{generated/tab_robust_short.tex}
 
@@ -224,9 +225,10 @@ matters more for \sect{103}. On the test set (n = \sHsixN, claim~1s without a pr
 the rates add \xtHsixA{} to M0 for ``claim~1 has a \sect{102}'' and \xtHsixB{} for ``has a \sect{103}'', a difference of
 \xtHsixDiff{} under one shared bootstrap (Fig.~\ref{fig:examiner}a; validation \xvHsixDiff).
 
-\textbf{Another model class.} A gradient-boosted model (LightGBM) on the same features, fit on validation only, gives
-the same picture as the logistic ladder: the classic measures add \sLgbmClassic, generic similarity \sLgbmRfive, the
-examiner history \sLgbmNfive. The null results are therefore not an artefact of a linear model.
+\textbf{Another model class.} A gradient-boosted model (LightGBM) on the same features, fit on train and evaluated
+on validation only, gives the same picture as the logistic ladder. Its ladder steps are \sLgbmClassic{} for the classic
+measures (M2 vs M0), \sLgbmRfive{} for generic similarity (M3 vs M2) and \sLgbmNfive{} for the examiner history (M7 vs
+M5). The null results are therefore not an artefact of a linear model.
 
 \begin{figure}[t]
 \centering
