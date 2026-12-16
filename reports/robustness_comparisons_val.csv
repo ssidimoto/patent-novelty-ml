@@ -1,89 +1,89 @@
 comparison,primary,metric_a,metric_b,delta,ci_low,ci_high,p_value,n_boot_used,n_skipped,n_clusters,variant
 M2 vs M0,True,0.6734,0.6742,-0.0008,-0.0048,0.0033,0.7153,1000,0,687,temporal split (reference)
-M4 vs M3,True,0.6859,0.6819,0.004,0.0002,0.008,0.042,1000,0,687,temporal split (reference)
-M5 vs M4,True,0.6871,0.6859,0.0011,-0.0004,0.0027,0.1658,1000,0,687,temporal split (reference)
+M3 vs M2,True,0.6819,0.6734,0.0085,0.0026,0.0146,0.006,1000,0,687,temporal split (reference)
 M6+M5 vs M6,True,0.6912,0.6798,0.0114,0.0043,0.0194,0.004,1000,0,687,temporal split (reference)
+M7 vs M5,True,0.7445,0.6871,0.0574,0.0408,0.0758,0.002,1000,0,687,temporal split (reference)
 M1 vs M0,False,0.6747,0.6742,0.0006,-0.0013,0.0025,0.5415,1000,0,687,temporal split (reference)
 M2 vs M1,False,0.6734,0.6747,-0.0013,-0.0047,0.0022,0.4236,1000,0,687,temporal split (reference)
-M3 vs M2,False,0.6819,0.6734,0.0085,0.0026,0.0146,0.006,1000,0,687,temporal split (reference)
-M7 vs M5,False,0.7445,0.6871,0.0574,0.0408,0.0758,0.002,1000,0,687,temporal split (reference)
+M4 vs M3,False,0.6859,0.6819,0.004,0.0002,0.008,0.042,1000,0,687,temporal split (reference)
+M5 vs M4,False,0.6871,0.6859,0.0011,-0.0004,0.0027,0.1658,1000,0,687,temporal split (reference)
 M6+M5 vs M5,False,0.6912,0.6871,0.0042,-0.0012,0.0096,0.1159,1000,0,687,temporal split (reference)
 M6 vs M0,False,0.6798,0.6742,0.0056,-0.0009,0.0124,0.1079,1000,0,687,temporal split (reference)
 M6 vs R6-a,False,0.6798,0.6331,0.0467,0.0257,0.0657,0.002,1000,0,687,temporal split (reference)
 M2 vs M0,True,0.6325,0.604,0.0285,0.0078,0.0494,0.012,1000,0,687,no fixed effects (claim scope only in M0)
-M4 vs M3,True,0.6475,0.6443,0.0032,-0.0015,0.0074,0.1538,1000,0,687,no fixed effects (claim scope only in M0)
-M5 vs M4,True,0.6464,0.6475,-0.0011,-0.0023,-0.0,0.05,1000,0,687,no fixed effects (claim scope only in M0)
+M3 vs M2,True,0.6443,0.6325,0.0118,0.0047,0.0195,0.002,1000,0,687,no fixed effects (claim scope only in M0)
 M6+M5 vs M6,True,0.6717,0.6574,0.0144,0.0063,0.0229,0.002,1000,0,687,no fixed effects (claim scope only in M0)
+M7 vs M5,True,0.7442,0.6464,0.0978,0.0761,0.1199,0.002,1000,0,687,no fixed effects (claim scope only in M0)
 M1 vs M0,False,0.6316,0.604,0.0275,0.0095,0.0473,0.006,1000,0,687,no fixed effects (claim scope only in M0)
 M2 vs M1,False,0.6325,0.6316,0.0009,-0.006,0.0087,0.8651,1000,0,687,no fixed effects (claim scope only in M0)
-M3 vs M2,False,0.6443,0.6325,0.0118,0.0047,0.0195,0.002,1000,0,687,no fixed effects (claim scope only in M0)
-M7 vs M5,False,0.7442,0.6464,0.0978,0.0761,0.1199,0.002,1000,0,687,no fixed effects (claim scope only in M0)
+M4 vs M3,False,0.6475,0.6443,0.0032,-0.0015,0.0074,0.1538,1000,0,687,no fixed effects (claim scope only in M0)
+M5 vs M4,False,0.6464,0.6475,-0.0011,-0.0023,-0.0,0.05,1000,0,687,no fixed effects (claim scope only in M0)
 M6+M5 vs M5,False,0.6717,0.6464,0.0253,0.0125,0.0391,0.002,1000,0,687,no fixed effects (claim scope only in M0)
 M6 vs M0,False,0.6574,0.604,0.0533,0.0332,0.0753,0.002,1000,0,687,no fixed effects (claim scope only in M0)
 M6 vs R6-a,False,0.6574,0.6331,0.0243,0.0128,0.0351,0.002,1000,0,687,no fixed effects (claim scope only in M0)
 M2 vs M0,True,0.6657,0.6654,0.0003,-0.0045,0.0052,0.9051,1000,0,687,art unit x half-year interaction fixed effects
-M4 vs M3,True,0.68,0.6745,0.0055,0.0013,0.0096,0.018,1000,0,687,art unit x half-year interaction fixed effects
-M5 vs M4,True,0.6812,0.68,0.0012,-0.0003,0.0027,0.1279,1000,0,687,art unit x half-year interaction fixed effects
+M3 vs M2,True,0.6745,0.6657,0.0088,0.0023,0.0154,0.012,1000,0,687,art unit x half-year interaction fixed effects
 M6+M5 vs M6,True,0.6846,0.6713,0.0133,0.0058,0.0214,0.002,1000,0,687,art unit x half-year interaction fixed effects
+M7 vs M5,True,0.7434,0.6812,0.0622,0.0442,0.0796,0.002,1000,0,687,art unit x half-year interaction fixed effects
 M1 vs M0,False,0.6676,0.6654,0.0022,-0.0004,0.0047,0.0979,1000,0,687,art unit x half-year interaction fixed effects
 M2 vs M1,False,0.6657,0.6676,-0.0019,-0.0057,0.0023,0.3077,1000,0,687,art unit x half-year interaction fixed effects
-M3 vs M2,False,0.6745,0.6657,0.0088,0.0023,0.0154,0.012,1000,0,687,art unit x half-year interaction fixed effects
-M7 vs M5,False,0.7434,0.6812,0.0622,0.0442,0.0796,0.002,1000,0,687,art unit x half-year interaction fixed effects
+M4 vs M3,False,0.68,0.6745,0.0055,0.0013,0.0096,0.018,1000,0,687,art unit x half-year interaction fixed effects
+M5 vs M4,False,0.6812,0.68,0.0012,-0.0003,0.0027,0.1279,1000,0,687,art unit x half-year interaction fixed effects
 M6+M5 vs M5,False,0.6846,0.6812,0.0034,-0.0032,0.0102,0.2777,1000,0,687,art unit x half-year interaction fixed effects
 M6 vs M0,False,0.6713,0.6654,0.0059,-0.0027,0.0144,0.1578,1000,0,687,art unit x half-year interaction fixed effects
 M6 vs R6-a,False,0.6713,0.6331,0.0382,0.0229,0.052,0.002,1000,0,687,art unit x half-year interaction fixed effects
 M2 vs M0,True,0.687,0.6871,-0.0002,-0.0036,0.0035,0.969,1000,0,904,random family-grouped split
-M4 vs M3,True,0.6872,0.6864,0.0008,-0.0036,0.0049,0.6573,1000,0,904,random family-grouped split
-M5 vs M4,True,0.6865,0.6872,-0.0007,-0.0031,0.0015,0.4775,1000,0,904,random family-grouped split
+M3 vs M2,True,0.6864,0.687,-0.0006,-0.0071,0.0056,0.8392,1000,0,904,random family-grouped split
 M6+M5 vs M6,True,0.6859,0.6855,0.0004,-0.0075,0.008,0.8891,1000,0,904,random family-grouped split
+M7 vs M5,True,0.737,0.6865,0.0505,0.035,0.0648,0.002,1000,0,904,random family-grouped split
 M1 vs M0,False,0.6869,0.6871,-0.0002,-0.0023,0.0019,0.8511,1000,0,904,random family-grouped split
 M2 vs M1,False,0.687,0.6869,0.0,-0.0027,0.003,0.9331,1000,0,904,random family-grouped split
-M3 vs M2,False,0.6864,0.687,-0.0006,-0.0071,0.0056,0.8392,1000,0,904,random family-grouped split
-M7 vs M5,False,0.737,0.6865,0.0505,0.035,0.0648,0.002,1000,0,904,random family-grouped split
+M4 vs M3,False,0.6872,0.6864,0.0008,-0.0036,0.0049,0.6573,1000,0,904,random family-grouped split
+M5 vs M4,False,0.6865,0.6872,-0.0007,-0.0031,0.0015,0.4775,1000,0,904,random family-grouped split
 M6+M5 vs M5,False,0.6859,0.6865,-0.0005,-0.0064,0.0055,0.8751,1000,0,904,random family-grouped split
 M6 vs M0,False,0.6855,0.6871,-0.0016,-0.0091,0.0055,0.6733,1000,0,904,random family-grouped split
 M6 vs R6-a,False,0.6855,0.6326,0.0529,0.0376,0.0678,0.002,1000,0,904,random family-grouped split
 M2 vs M0,True,0.6803,0.6812,-0.001,-0.0053,0.0035,0.6933,1000,0,634,drop flagged office actions
-M4 vs M3,True,0.6885,0.6859,0.0026,-0.0015,0.007,0.1918,1000,0,634,drop flagged office actions
-M5 vs M4,True,0.6895,0.6885,0.001,-0.0002,0.0023,0.1139,1000,0,634,drop flagged office actions
+M3 vs M2,True,0.6859,0.6803,0.0057,-0.0005,0.0112,0.0579,1000,0,634,drop flagged office actions
 M6+M5 vs M6,True,0.6937,0.6863,0.0074,-0.0003,0.0152,0.0559,1000,0,634,drop flagged office actions
+M7 vs M5,True,0.7434,0.6895,0.0539,0.0349,0.074,0.002,1000,0,634,drop flagged office actions
 M1 vs M0,False,0.6826,0.6812,0.0013,-0.0012,0.0038,0.3477,1000,0,634,drop flagged office actions
 M2 vs M1,False,0.6803,0.6826,-0.0023,-0.0062,0.0015,0.2178,1000,0,634,drop flagged office actions
-M3 vs M2,False,0.6859,0.6803,0.0057,-0.0005,0.0112,0.0579,1000,0,634,drop flagged office actions
-M7 vs M5,False,0.7434,0.6895,0.0539,0.0349,0.074,0.002,1000,0,634,drop flagged office actions
+M4 vs M3,False,0.6885,0.6859,0.0026,-0.0015,0.007,0.1918,1000,0,634,drop flagged office actions
+M5 vs M4,False,0.6895,0.6885,0.001,-0.0002,0.0023,0.1139,1000,0,634,drop flagged office actions
 M6+M5 vs M5,False,0.6937,0.6895,0.0042,-0.0008,0.0091,0.0939,1000,0,634,drop flagged office actions
 M6 vs M0,False,0.6863,0.6812,0.0051,-0.0012,0.0114,0.1079,1000,0,634,drop flagged office actions
 M6 vs R6-a,False,0.6863,0.6388,0.0476,0.0255,0.0674,0.002,1000,0,634,drop flagged office actions
 M2 vs M0,True,0.6622,0.6616,0.0006,-0.0035,0.0047,0.7832,1000,0,705,application-level labels
-M4 vs M3,True,0.6718,0.6692,0.0026,-0.0015,0.0068,0.2338,1000,0,705,application-level labels
-M5 vs M4,True,0.672,0.6718,0.0002,-0.0015,0.0019,0.8012,1000,0,705,application-level labels
+M3 vs M2,True,0.6692,0.6622,0.0071,0.0015,0.0127,0.014,1000,0,705,application-level labels
 M6+M5 vs M6,True,0.6792,0.6711,0.0081,0.0008,0.0154,0.028,1000,0,705,application-level labels
+M7 vs M5,True,0.729,0.672,0.0569,0.039,0.0759,0.002,1000,0,705,application-level labels
 M1 vs M0,False,0.6619,0.6616,0.0003,-0.0019,0.0028,0.7692,1000,0,705,application-level labels
 M2 vs M1,False,0.6622,0.6619,0.0002,-0.0033,0.0035,0.8591,1000,0,705,application-level labels
-M3 vs M2,False,0.6692,0.6622,0.0071,0.0015,0.0127,0.014,1000,0,705,application-level labels
-M7 vs M5,False,0.729,0.672,0.0569,0.039,0.0759,0.002,1000,0,705,application-level labels
+M4 vs M3,False,0.6718,0.6692,0.0026,-0.0015,0.0068,0.2338,1000,0,705,application-level labels
+M5 vs M4,False,0.672,0.6718,0.0002,-0.0015,0.0019,0.8012,1000,0,705,application-level labels
 M6+M5 vs M5,False,0.6792,0.672,0.0071,0.0015,0.0126,0.018,1000,0,705,application-level labels
 M6 vs M0,False,0.6711,0.6616,0.0095,0.0022,0.0164,0.016,1000,0,705,application-level labels
 M6 vs R6-a,False,0.6711,0.6343,0.0368,0.0159,0.0568,0.002,1000,0,705,application-level labels
 M2 vs M0,True,0.6676,0.666,0.0016,-0.0081,0.011,0.7073,1000,0,280,A61B only
-M4 vs M3,True,0.6927,0.6847,0.008,0.0013,0.0151,0.026,1000,0,280,A61B only
-M5 vs M4,True,0.6925,0.6927,-0.0002,-0.0022,0.0016,0.963,1000,0,280,A61B only
+M3 vs M2,True,0.6847,0.6676,0.0171,0.0037,0.0342,0.018,1000,0,280,A61B only
 M6+M5 vs M6,True,0.6954,0.6761,0.0192,0.0027,0.0368,0.022,1000,0,280,A61B only
+M7 vs M5,True,0.7177,0.6925,0.0252,0.0011,0.0517,0.044,1000,0,280,A61B only
 M1 vs M0,False,0.6675,0.666,0.0015,-0.0034,0.0063,0.5774,1000,0,280,A61B only
 M2 vs M1,False,0.6676,0.6675,0.0001,-0.0081,0.008,0.9431,1000,0,280,A61B only
-M3 vs M2,False,0.6847,0.6676,0.0171,0.0037,0.0342,0.018,1000,0,280,A61B only
-M7 vs M5,False,0.7177,0.6925,0.0252,0.0011,0.0517,0.044,1000,0,280,A61B only
+M4 vs M3,False,0.6927,0.6847,0.008,0.0013,0.0151,0.026,1000,0,280,A61B only
+M5 vs M4,False,0.6925,0.6927,-0.0002,-0.0022,0.0016,0.963,1000,0,280,A61B only
 M6+M5 vs M5,False,0.6954,0.6925,0.0028,-0.0074,0.0128,0.5674,1000,0,280,A61B only
 M6 vs M0,False,0.6761,0.666,0.0101,-0.0033,0.0255,0.1638,1000,0,280,A61B only
 M6 vs R6-a,False,0.6761,0.6279,0.0483,0.0157,0.0765,0.004,1000,0,280,A61B only
 M2 vs M0,True,0.629,0.6297,-0.0007,-0.0064,0.0049,0.8452,1000,0,407,H04W only
-M4 vs M3,True,0.6453,0.6409,0.0044,-0.0021,0.0114,0.1678,1000,0,407,H04W only
-M5 vs M4,True,0.6489,0.6453,0.0036,0.0006,0.0069,0.02,1000,0,407,H04W only
+M3 vs M2,True,0.6409,0.629,0.0119,0.0032,0.0204,0.01,1000,0,407,H04W only
 M6+M5 vs M6,True,0.6522,0.6336,0.0185,0.0078,0.0299,0.004,1000,0,407,H04W only
+M7 vs M5,True,0.7388,0.6489,0.0899,0.0594,0.1209,0.002,1000,0,407,H04W only
 M1 vs M0,False,0.6306,0.6297,0.0009,-0.0023,0.0039,0.5395,1000,0,407,H04W only
 M2 vs M1,False,0.629,0.6306,-0.0016,-0.0064,0.003,0.5055,1000,0,407,H04W only
-M3 vs M2,False,0.6409,0.629,0.0119,0.0032,0.0204,0.01,1000,0,407,H04W only
-M7 vs M5,False,0.7388,0.6489,0.0899,0.0594,0.1209,0.002,1000,0,407,H04W only
+M4 vs M3,False,0.6453,0.6409,0.0044,-0.0021,0.0114,0.1678,1000,0,407,H04W only
+M5 vs M4,False,0.6489,0.6453,0.0036,0.0006,0.0069,0.02,1000,0,407,H04W only
 M6+M5 vs M5,False,0.6522,0.6489,0.0032,-0.0036,0.0102,0.3457,1000,0,407,H04W only
 M6 vs M0,False,0.6336,0.6297,0.0039,-0.0047,0.0129,0.3497,1000,0,407,H04W only
 M6 vs R6-a,False,0.6336,0.5908,0.0428,0.0139,0.071,0.002,1000,0,407,H04W only

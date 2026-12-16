@@ -60,7 +60,7 @@ analyses: rehearsal posthoc-val posthoc-test lgbm robustness variance hypotheses
 rehearsal:     ; $(RUN) scripts/rehearse_test_run.py --n-boot $(NB)
 posthoc-val:   ; $(RUN) scripts/posthoc_groups.py --split val --n-boot $(NB)
 posthoc-test:  ; $(RUN) scripts/posthoc_groups.py --split test --n-boot $(NB)
-lgbm:          ; $(RUN) scripts/run_ladder.py --model lgbm --n-boot $(NB)
+lgbm:          ; $(RUN) scripts/run_ladder.py --model lgbm --no-text --n-boot $(NB)
 robustness:    ; $(RUN) scripts/run_robustness.py --n-boot $(NB_ROB)
 variance:      ; $(RUN) scripts/run_variance.py
 hypotheses:    ; $(RUN) scripts/p23_hypotheses.py
