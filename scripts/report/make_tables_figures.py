@@ -222,7 +222,7 @@ def cell(r) -> str:
     if r.ci_low > 0 and r.delta >= MEANINGFUL:
         return rf"\textbf{{{s}}}"
     if r.ci_low > 0 or r.ci_high < 0:
-        return f"{sgn(r.delta)}$^{{\dagger}}$ {ci(r.ci_low, r.ci_high)}"
+        return rf"{sgn(r.delta)}$^{{\dagger}}$ {ci(r.ci_low, r.ci_high)}"
     return s
 
 

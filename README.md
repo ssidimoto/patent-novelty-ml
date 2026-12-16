@@ -278,7 +278,9 @@ repository root with `.venv/bin/python` after `pip install -r requirements-rebui
    ladder). `posthoc_groups.py --split test` refuses to run once its committed result exists.
 6. **Test run (done once, 2026-12-15):**
    `scripts/analysis/run_test.py --confirm I-HAVE-PREREGISTERED-AND-RUN-THE-TEST-SET-ONCE`. It refuses to run if
-   `results/test_preregistered/` exists.
+   `results/test_preregistered/` exists. It writes all its files into that folder. `src.paths.split_test_run` then
+   sorts them into `used_in_report/` and `not_in_report/`, which the report scripts and `posthoc_groups.py --split test`
+   read.
 7. **Report:** `make tables`, then `make report`.
 
 `scripts/reproduction/make_replication_data.py --source <full checkout>` packs the outputs of steps 2–4 into the replication
