@@ -15,6 +15,7 @@
 \newcommand{\dauc}{$\Delta$AUROC}
 \input{generated/numbers.tex}
 \input{generated/short_numbers.tex}
+\input{generated/r6b.tex}
 
 \begin{document}
 
@@ -139,7 +140,7 @@ examiner's experience before the first action (the applications they acted on an
 for the examiner and for the art unit, over actions mailed strictly before the focal one (missing below five), taken
 from 550{,}771 first actions of 2008--2015. N5 is not a novelty measure but a benchmark for ``who examines''.
 
-\textbf{Gates.} \emph{G2} (for N1): force the examiner's own \sect{102} reference into the candidates; coverage must
+\textbf{Gates.} (G1 concerned an extra target we did not keep.) \emph{G2} (for N1): force the examiner's own \sect{102} reference into the candidates; coverage must
 rank it in the top 20\% and better than whole-document cosine. \emph{G3} (for N4): own-examiner familiarity must
 predict better, out of fold, than the same measure computed on a colleague's experience in the same art unit,
 subsampled to the same size. A failed gate withdraws the measure's claims.
@@ -166,7 +167,8 @@ the pre-registered +0.02 bar.}
 \end{figure}
 
 \textbf{Baseline.} M0 reaches AUROC \tAUCMzero{} \tAUCciMzero{} on the test set without reading the text. A TF-IDF
-classifier on the text of claim~1 alone reaches only \tAUCRsixa. Where and when an application is examined says more
+classifier on the text of claim~1 alone reaches only \tAUCRsixa{} on test, and a logistic regression on the PaECTER
+embedding of claim~1 reaches \RsixbAUROC{} on validation, against \vAUCMzero{} for M0. Where and when an application is examined says more
 about the type of rejection than its wording.
 
 \textbf{Classic novelty: no gain.} Adding Fleming familiarity, atypicality, peculiarity and new words to M0 changes the
@@ -175,11 +177,10 @@ fixed effects they add \sNoFEClassic{} on validation. But it is the signal the a
 they sort applications by technology and time.
 
 \textbf{\sect{102}/\sect{103} measures: H1 not supported.} Generic similarity adds \gtDRfive{} \gtDciRfive{} on test in
-the post hoc comparison (uncorrected) and \tDMthreeMtwo{} \tDciMthreeMtwo{} ($p=\tPMthreeMtwo$) in the pre-registered
-ladder: at most a marginal gain, far below the +0.02 bar. It is not stable either: in the ladder it is
-\sSubRfiveQthree{} in the first test quarter and \sSubRfiveQfour{} in the second, and on validation it vanishes under a
-random family-grouped split (\sRandRfive), where M0 alone reaches \sRandAUCMzero: part of what similarity adds is
-time. Doctrine-mapped coverage adds \gvDNone{} on validation but only \gtDNone{} \gtDciNone{} on test (\tDMfourMthree{}
+the post hoc comparison (uncorrected) and \tDMthreeMtwo{} \xtDciMthreeMtwo{} ($p=\tPMthreeMtwo$) in the pre-registered
+ladder: at most a marginal gain, far below the +0.02 bar. It is not stable either (Table~\ref{tab:robust}): it appears
+in the first test quarter only, and on validation it vanishes under a random family-grouped split, where M0 alone
+reaches \sRandAUCMzero: part of what similarity adds is time. Doctrine-mapped coverage adds \gvDNone{} on validation but only \gtDNone{} \gtDciNone{} on test (\tDMfourMthree{}
 over similarity in the ladder), and the two together \gtDRfiveNone{} \gtDciRfiveNone.
 
 Descriptively, in a joint logit on training data (per SD, with the controls, subclass and half-year dummies and
@@ -203,11 +204,16 @@ its top 50 contains only \sRecallTopFifty\% of the examiners' \sect{102} referen
 (Table~\ref{tab:gates}), N4 adds nothing over the model without it (\sGthreeOwnNone), and the two versions correlate at
 \sGthreeCorr. On test, N4 adds \gtDNfour{} to M0 and \tDMfiveMfour{} in the ladder. The examiner's and art unit's past
 rates, in contrast, add \gtDNfive{} \gtDciNfive, above the +0.02 bar (Fig.~\ref{fig:groups}). The pre-registered
-ladder gives the same gain on top of all other measures (\tDMsevenMfive{} \tDciMsevenMfive, Holm $p=\tPholmMsevenMfive$),
-and the gain holds in every test subset defined before the run: A61B \sSubNfiveAsixone, H04W \sSubNfiveHzerofour,
-first quarter \sSubNfiveQthree, second quarter \sSubNfiveQfour, claim~1s without a \sect{101} rejection
-\sSubNfiveNoOneZeroOne, and office actions without a data-quality flag \sSubNfiveUnflagged. On validation it survives
-a random family-grouped split (\sRandNfive; robustness intervals from \sRobBoot{} resamples).
+ladder gives the same gain on top of all other measures (\tDMsevenMfive{} \xtDciMsevenMfive, Holm $p=\tPholmMsevenMfive$),
+and the gain holds in every test subset defined before the run, by field, by filing quarter, without \sect{101}
+rejections on claim~1 and without office actions flagged for extraction problems, as well as under a random
+family-grouped split on validation (Table~\ref{tab:robust}). The full ladder M7 reaches AUROC \tAUCMseven{}
+\tAUCciMseven, and its probabilities are better too: from M0 to M7 the Brier score falls from \sBrierMzero{} to
+\sBrierMseven{} and the log-loss from \sLoglossMzero{} to \sLoglossMseven. Exploratorily, the examiner history also
+helps to predict whether a \sect{103}-only rejection combines several references (test base rate \tMultiBase\%): M0
+reaches \xtMultiAUCMzero, M7 \xtMultiAUCMseven.
+
+\input{generated/tab_robust_short.tex}
 
 The gain follows how much examiners differ. In a mixed logit with crossed random intercepts for examiner and art unit
 (train and validation, the \sVarNexa{} examiners with at least 20 applications, n = \sVarN), the examiner accounts for
@@ -215,8 +221,12 @@ The gain follows how much examiners differ. In a mixed logit with crossed random
 art unit for \sVarAUOneZeroTwo\% and \sVarAUOneZeroThree\%. The examiner share is \sVarRangeHzerofour\% in H04W and
 \sVarRangeAsixone\% in A61B (Fig.~\ref{fig:examiner}b), and the gain is larger in H04W. As H6 predicts, the examiner
 matters more for \sect{103}. On the test set (n = \sHsixN, claim~1s without a prior-art rejection counted as zeros),
-the rates add \tHsixA{} to M0 for ``claim~1 has a \sect{102}'' and \tHsixB{} for ``has a \sect{103}'', a difference of
-\tHsixDiff{} under one shared bootstrap (Fig.~\ref{fig:examiner}a; validation \vHsixDiff).
+the rates add \xtHsixA{} to M0 for ``claim~1 has a \sect{102}'' and \xtHsixB{} for ``has a \sect{103}'', a difference of
+\xtHsixDiff{} under one shared bootstrap (Fig.~\ref{fig:examiner}a; validation \xvHsixDiff).
+
+\textbf{Another model class.} A gradient-boosted model (LightGBM) on the same features, fit on validation only, gives
+the same picture as the logistic ladder: the classic measures add \sLgbmClassic, generic similarity \sLgbmRfive, the
+examiner history \sLgbmNfive. The null results are therefore not an artefact of a linear model.
 
 \begin{figure}[t]
 \centering
@@ -264,6 +274,7 @@ does, more for obviousness than for anticipation. Better prior art (granted pate
 matching trained on examiner citations, and a human-audited label are the next steps; the same design applies to peer
 review, with the reviewer in place of the examiner.
 
+\clearpage
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
@@ -271,38 +282,17 @@ review, with the reviewer in place of the examiner.
 \appendices
 \section{Ethical risk assessment}
 \label{sec:ethics}
+\textbf{Stakeholders:} applicants and inventors, examiners (identifiable in public USPTO data), the patent office.
+\textbf{Risks} (likelihood, severity): \emph{profiling examiners} (medium, medium), since our strongest predictor is
+the examiner's past rejection rate and per-examiner scores could be used to rank or pressure individuals;
+\emph{misuse as a decision tool} (medium, medium), since an AUROC near 0.75 is unreliable for single applications and
+mostly echoes field, period and examiner; \emph{unfairness} (low to medium, medium), since a model of past examiner
+behaviour reproduces its biases, for example towards small or foreign applicants; \emph{over-reading} (medium,
+medium), since our results are predictive, not causal. \textbf{Mitigation:} public data only; no per-examiner score,
+table or figure; examiner effects reported only as pooled gains and variance shares; examiner names used as internal
+keys only; scope and audit limits stated in the text. \textbf{Residual risk:} anyone can repeat the examiner analysis
+from the same public data.
 
-\paragraph{Stakeholders}
-Applicants and inventors, examiners (individually identifiable in public USPTO data), the patent office, and anyone
-who would use a model like ours to decide whether to file, how to draft, or how to evaluate examiners.
-
-\paragraph{Risks}
-\begin{itemize}
-\item \emph{Profiling examiners} (likelihood medium, severity medium). Our strongest predictor is the examiner's
-past rejection rate. Published per-examiner scores could be used to rank or pressure individuals, or to game
-assignment. The data are public, but a ranking is a new use of them.
-\item \emph{Misuse as a decision tool} (medium, medium). An AUROC near 0.7 is far from reliable for single
-applications. Used to triage filings or to advise applicants, the model would mostly echo field, period and examiner
-effects, not the merits of the invention.
-\item \emph{Gaming} (low, low). Applicants could tune drafting to features (claim length, wording) without changing
-the invention; the text adds little, so the incentive is weak.
-\item \emph{Fairness} (low to medium, medium). Small entities and foreign applicants differ in drafting and
-representation; a model trained on past examiner behaviour reproduces whatever biases that behaviour had.
-\item \emph{Over-reading} (medium, medium). Our results are predictive, not causal. Examiner assignment is not random in
-our data, and the labels come from automated extraction with AI-read (not human) auditing.
-\end{itemize}
-
-\paragraph{Mitigation}
-We release no per-examiner score or ranking, and report examiner effects only as variance shares and as pooled model
-gains. We use only public data, as published. The only personal data are examiner names, which are public in USPTO
-records; we use them as internal keys, and no table or figure names an examiner. We state the predictive, non-causal scope and the audit's limits. The pre-registered test analysis was run once, the
-group comparisons are a declared post hoc run, and all post-validation choices are disclosed.
-
-\paragraph{Residual risks}
-Examiner names remain recoverable from public data, so anyone could repeat the examiner analysis. Our extraction
-labels may carry errors we did not detect.
-
-% ===========================================================================================================
 \section{AI usage}
 \label{sec:ai-usage}
 

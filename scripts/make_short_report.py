@@ -186,6 +186,22 @@ def extra_macros() -> list[str]:
     for sub, stem in [("A61B", "Asixone"), ("H04W", "Hzerofour")]:
         vals = [100 * vv(sub, o, "share_examiner") for o in ["y102", "y103"]]
         add(f"sVarRange{stem}", f"{min(vals):.0f}--{max(vals):.0f}")
+    # copies of the long report's bracketed macros with CI bounds formatted as in this report ("x" prefix)
+    import re
+    for name, val in re.findall(r"\\newcommand\{\\(\w+)\}\{(.*)\}\s*$", (GEN / "numbers.tex").read_text(), flags=re.M):
+        if "[" in val:
+            add("x" + name, re.sub(r"\[(.*?)\]", lambda mm: mm.group(0).replace("+", ""), val))
+    # absolute performance on test (pre-registered ladder, pooled)
+    mt = pd.read_csv(REP / "test_run" / "metrics_test.csv")
+    mt = mt[(mt.target == "core") & (mt.subset == "pooled")].set_index("rung")
+    for rung, stem in [("M0", "Mzero"), ("M7", "Mseven")]:
+        add(f"sBrier{stem}", f"{mt.loc[rung, 'brier']:.3f}")
+        add(f"sLogloss{stem}", f"{mt.loc[rung, 'log_loss']:.3f}")
+    # LightGBM ladder on validation
+    lg = pd.read_csv(REP / "comparisons_val_core_lgbm.csv").set_index("comparison")
+    add("sLgbmClassic", dci(lg.loc["M2 vs M0"]))
+    add("sLgbmRfive", dci(lg.loc["M3 vs M2"]))
+    add("sLgbmNfive", dci(lg.loc["M7 vs M5"]))
     # H6 sample (test)
     add("sHsixN", thou(pd.read_csv(REP / "test_run" / "h6_test.csv").n_eval.iloc[0]))
     return m
@@ -196,7 +212,7 @@ def cell(r) -> str:
     if r.ci_low > 0 and r.delta >= MEANINGFUL:
         return rf"\textbf{{{s}}}"
     if r.ci_low > 0 or r.ci_high < 0:
-        return s + r"$^{\dagger}$"
+        return f"{sgn(r.delta)}$^{{\dagger}}$ {ci(r.ci_low, r.ci_high)}"
     return s
 
 
@@ -264,6 +280,48 @@ def tab_gates():
     write("tab_gates_short.tex", "\n".join(body))
 
 
+def tab_robust():
+    t = pd.read_csv(REP / "test_run" / "comparisons_test.csv")
+    t = t[t.target == "core"]
+    mt = pd.read_csv(REP / "test_run" / "metrics_test.csv")
+    mt = mt[(mt.target == "core") & (mt.rung == "M0")].set_index("subset")
+    rc = pd.read_csv(REP / "robustness_comparisons_val.csv")
+    rv = pd.read_csv(REP / "robustness_val.csv")
+    rv = rv[rv.rung == "M0"].set_index("variant")
+    pl = lambda r: f"{sgn(r.delta)} {ci(r.ci_low, r.ci_high)}"  # noqa: E731
+    rows = [r"\multicolumn{4}{@{}l}{\emph{Test, 2{,}000 resamples}} \\"]
+    for sub, lab in [("pooled", "All"), ("A61B", "A61B"), ("H04W", "H04W"), ("2012Q3", "Filed 2012 Q3"),
+                     ("2012Q4", "Filed 2012 Q4"), ("no_claim1_101", r"No \sect{101} on claim~1"),
+                     ("unflagged", "Unflagged actions")]:
+        g = t[t.subset == sub].set_index("comparison")
+        rows.append(rf"\quad {lab} & {thou(mt.loc[sub, 'n'])} & {pl(g.loc['M3 vs M2'])} & {pl(g.loc['M7 vs M5'])} \\")
+    rows += [r"\addlinespace[2pt]", r"\multicolumn{4}{@{}l}{\emph{Validation, 1{,}000 resamples}} \\"]
+    for var, lab in [("temporal split (reference)", "Temporal (reference)"),
+                     ("random family-grouped split", "Random family split"),
+                     ("no fixed effects (claim scope only in M0)", "No fixed effects")]:
+        g = rc[rc.variant == var].set_index("comparison")
+        rows.append(rf"\quad {lab} & {thou(rv.loc[var, 'n'])} & {pl(g.loc['M3 vs M2'])} & {pl(g.loc['M7 vs M5'])} \\")
+    body = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\caption{Robustness of the two gains that are not null in the pre-registered ladder: generic similarity R5 "
+        r"(M3 vs M2) and examiner history N5 (M7 vs M5), \dauc{} [95\% CI]. Test subsets were defined before the test "
+        r"run.}",
+        r"\label{tab:robust}",
+        r"\scriptsize",
+        r"\setlength{\tabcolsep}{3pt}",
+        r"\begin{tabular}{@{}lrcc@{}}",
+        r"\toprule",
+        r"Sample & n & R5 (M3 vs M2) & N5 (M7 vs M5) \\",
+        r"\midrule",
+        *rows,
+        r"\bottomrule",
+        r"\end{tabular}",
+        r"\end{table}",
+    ]
+    write("tab_robust_short.tex", "\n".join(body))
+
+
 def style(ax):
     for s in ["top", "right"]:
         ax.spines[s].set_visible(False)
@@ -293,9 +351,14 @@ def fig_groups(comp: dict):
             ax.plot([r.ci_low, r.ci_high], [yy + off] * 2, color=edge, lw=1.0, solid_capstyle="round", zorder=2)
             ax.plot(r.delta, yy + off, "o", ms=3.6, mfc=face, mec=edge, mew=0.9, zorder=3,
                     label=name if rung == labels[0][0] else None)
-    for yy, h in heads:
-        ax.text(-0.017, yy, h, fontsize=6.5, color=INK, fontweight="bold", va="center", ha="left")
-    ax.set_yticks([yy for _, _, yy in labels], [f for _, f, _ in labels], fontsize=6.5)
+    ticks = sorted([(yy, f, False) for _, f, yy in labels] + [(yy, h, True) for yy, h in heads])
+    ax.set_yticks([t[0] for t in ticks], [t[1] for t in ticks], fontsize=6.5)
+    for lab, (_, _, bold) in zip(ax.get_yticklabels(), ticks):
+        if bold:
+            lab.set_fontweight("bold")
+    for tick, (_, _, bold) in zip(ax.yaxis.get_major_ticks(), ticks):
+        if bold:
+            tick.tick1line.set_visible(False)
     ax.set_ylim(y - 0.1, -1.0)
     ax.set_xlim(-0.017, 0.085)
     ax.set_xlabel("Gain in AUROC over M0 (95% CI)", fontsize=7, color=INK)
@@ -362,6 +425,7 @@ def main():
     macros(comp, metr)
     tab_groups(comp, metr)
     tab_gates()
+    tab_robust()
     fig_groups(comp)
     fig_examiner()
 
