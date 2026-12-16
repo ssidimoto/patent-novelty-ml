@@ -70,7 +70,7 @@ make table1    # re-runs Table I (validation and test, 2,000 draws) and checks i
 - `make -j4 quick` (about 40 min) re-runs every analysis with 200 bootstrap draws and compares the point estimates.
 - `make -j4 reproduce` (about 1 h) re-runs them with the committed numbers of draws and compares everything,
   confidence intervals included.
-- `make reproduce-test` (about 1 h) re-executes the test run.
+- `make reproduce-test` (about 1 h) re-executes the test run and compares its 9 files with the frozen ones.
 
 `make help` lists every target. Nothing is written into `reports/`: re-runs go to `reproduction/`, which git ignores.
 
@@ -115,7 +115,7 @@ We checked that both re-runs below reproduce the committed numbers on this packa
 | `make table1`         | the two post hoc runs behind Table I (validation and test) with 2,000 draws, then the exact check of their four files | about 3 min |
 | `make -j4 quick`      | every analysis below with 200 bootstrap draws, then `check_reproduction.py --quick` (point estimates only)       | about 40 min     |
 | `make -j4 reproduce`  | every analysis below with the committed numbers of draws, then `check_reproduction.py` (everything)            | about 1 h        |
-| `make reproduce-test` | the pre-registered test run, re-executed into `reproduction/reports/test_run/` (see [Pre-registration](#pre-registration-test-set-and-post-hoc-analyses)) | about 1 h |
+| `make reproduce-test` | the pre-registered test run, re-executed into `reproduction/reports/test_run/`, then the check of its 9 files (see [Pre-registration](#pre-registration-test-set-and-post-hoc-analyses)) | about 1 h |
 | `make check`          | `check_reproduction.py` on `reproduction/reports/` (after `reproduce` and/or `reproduce-test`)                 | seconds          |
 | `make tables`         | regenerates `tex/generated/` and `tex/figures/` from `reports/`; afterwards `git status tex/` should show no change | seconds     |
 | `make report`         | builds `tex/report.pdf` (needs LaTeX; or upload `tex/` to Overleaf and compile `report.tex`)                    | seconds          |
@@ -159,7 +159,8 @@ A few result files cannot be regenerated from the package, and the check lists t
 No number in the report is typed by hand, apart from design constants (the +0.02 bar, K = 50, …), figures quoted from
 the literature, two rounded descriptions (about 350 art units; AUROC near 0.75 in the ethics appendix) and two corpus
 counts. Those two counts are the 745,475 prior documents (`parts/corpus_ids.parquet`)
-and the 550,771 first actions behind N5 (`eval_only/examiner_history.parquet`), both in the full build only. Two
+and the 550,771 non-final rejections in the examiner history (`eval_only/examiner_history.parquet`; N5 uses the
+412,989 of them that are first rejections), both in the full build only. Two
 scripts turn the result files into LaTeX:
 
 - `scripts/make_report_tables.py` writes `tex/generated/numbers.tex` (ladder macros from `rehearsal_val/` and
@@ -232,7 +233,8 @@ repository root with `.venv/bin/python` after `pip install -r requirements-rebui
 
 1. **Raw data** (into `data/raw/`, git-ignored):
    - HUPD metadata and the 2011–2012 archives (about 10 GB): `scripts/download_hupd.sh`.
-   - The corpus years for step 4: `scripts/download_hupd.sh -y "2004 2005 … 2010"`, or onto the cluster with `-d`.
+   - The other year archives for step 4 (prior-art corpus filed 2004–2012, examiner dockets up to 2015):
+     `scripts/download_hupd.sh -d <cluster folder> -y "2004 2005 … 2015"`.
    - The USPTO Office Action Research Dataset (Lu et al.: `office_actions.csv`, `rejections.csv`, `citations.csv`)
      into `data/raw/lu/`.
    - PatEx from BigQuery: `scripts/patex_login.py --project <gcp-project>` once, then
@@ -251,7 +253,8 @@ repository root with `.venv/bin/python` after `pip install -r requirements-rebui
 4. **Text features (GPU).**
    - Locally: run `scripts/p3_corpus_ids.py` and `scripts/p3_g2_refs.py`.
    - Copy the repository and `data/processed/` to the cluster. **Never copy `data/locked/`.**
-   - On the cluster, with `PROJECT` set as in `slurm/gpu.sbatch`, run these jobs in order:
+   - On the cluster, with `PROJECT` set as in `slurm/gpu.sbatch`, run these jobs in order. Time, memory and CPU
+     flags are indicative and depend on the partition:
      ```bash
      sbatch -J extract --partition=l40s --cpus-per-task=24 --mem=180G --time=03:00:00 \
             slurm/gpu.sbatch scripts/p3_extract_corpus.py --hupd $PROJECT/hupd --workers 24
@@ -265,8 +268,9 @@ repository root with `.venv/bin/python` after `pip install -r requirements-rebui
      Chain the jobs with `--dependency=afterok:<job id>`.
    - Copy `data/processed/parts/` back, plus `reports/g2_ranks_train.parquet`.
    - Run `scripts/p3_assemble.py`, which writes `data/processed/features_text.parquet`.
-5. **Analyses:** `make -j4 analyses OUT=reports` (or each script directly), `scripts/p3_g3_r6b.py` (G3, and R6-b with
-   the claim embeddings), and `scripts/run_ladder.py` (the validation ladder).
+5. **Analyses:** run the scripts of the analysis table above without `REPORTS_DIR`, so they write into `reports/`. Also
+   run `scripts/p3_g3_r6b.py` (G3, and R6-b with the claim embeddings) and `scripts/run_ladder.py` (the validation
+   ladder). `posthoc_groups.py --split test` refuses to run once its committed result exists.
 6. **Test run (done once, 2026-12-15):**
    `scripts/run_test.py --confirm I-HAVE-PREREGISTERED-AND-RUN-THE-TEST-SET-ONCE`. It refuses to run if
    `reports/test_run/` exists.
@@ -292,8 +296,7 @@ package.
 - **Post hoc analyses.** The group comparisons of Table I (each group added to M0 alone, rather than the cumulative
   ladder) were added after the test run, for the report. They were declared in `DECISIONS.md` before they were run
   (2026-12-16), and the report labels them post hoc. They reuse the labels saved by the test run.
-- **Pre-registered but not discussed in the report.** Two analyses are in `reports/test_run/` but not in the report,
-  for space:
+- **Pre-registered but not discussed in the report.** Two analyses are in `reports/test_run/` but not in the report:
   - the replication of Tan (2023) (H2: `h2_tan_test.csv`, specification in `scripts/p2_run_h2.py`);
   - the primary comparison M6+M5 vs M6 (all measures on top of the TF-IDF text model: +0.003 [−0.001, +0.008],
     `comparisons_test.csv`).

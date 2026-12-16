@@ -1,7 +1,7 @@
 # Report (LaTeX)
 
-Two-column IEEE conference format. The main text fits in 4 pages. The references start on a new page and are followed
-by the appendix (ethical risk assessment, use of AI); neither counts toward the 4 pages.
+Two-column IEEE conference format. The main text is limited to 4 pages. The references start on a new page and are
+followed by the appendix (ethical risk assessment, use of AI); neither counts toward the limit.
 
 ## Build
 

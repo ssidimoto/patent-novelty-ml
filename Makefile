@@ -18,11 +18,12 @@ help:  ## list the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | awk -F'\t' '{printf "  make %-15s %s\n", $$1, $$2}'
 
 setup:  ## create .venv and install the pinned packages (PYTHON=python3.11 to choose the interpreter)
-	$(PYTHON) -m venv $(VENV)
-	$(PY) -m pip install --upgrade pip
-	$(PY) -m pip install -r requirements.txt
+	@if [ -x $(PY) ]; then echo "$(VENV) already exists: left as is (delete it to rebuild)"; else \
+		$(PYTHON) -m venv $(VENV) && $(PY) -m pip install --upgrade pip && $(PY) -m pip install -r requirements.txt; fi
 
 data:  ## extract replication/data.tar.gz into data/ and verify the checksums
+	@if [ -f data/processed/slice.parquet ] && [ ! -f data/MANIFEST.sha256 ]; then \
+		echo "data/ holds a full build: the replication package would overwrite it. Use a fresh clone."; exit 1; fi
 	tar -xzf replication/data.tar.gz
 	sha256sum -c data/MANIFEST.sha256 2>/dev/null || shasum -a 256 -c data/MANIFEST.sha256
 
@@ -41,8 +42,9 @@ reproduce:  ## every analysis with the committed number of draws; compares every
 	$(MAKE) analyses OUT=$(FULL_OUT) NB=2000 NB_ROB=1000
 	$(PY) scripts/check_reproduction.py --reproduced $(FULL_OUT)
 
-reproduce-test:  ## re-execute the pre-registered test run into reproduction/reports/test_run (about 1 h)
+reproduce-test:  ## re-execute the pre-registered test run into reproduction/reports/test_run and check it (about 1 h)
 	REPORTS_DIR=$(FULL_OUT) $(PY) scripts/reproduce_test.py --n-boot 2000
+	$(PY) scripts/check_reproduction.py --reproduced $(FULL_OUT) --only test_run/
 
 check:  ## compare reproduction/reports with reports (after `make reproduce` and/or `make reproduce-test`)
 	$(PY) scripts/check_reproduction.py --reproduced $(FULL_OUT)
