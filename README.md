@@ -53,8 +53,9 @@ the report.
 ## Quick start (about 5 minutes)
 
 You need Linux or macOS (on Windows, use WSL), `make`, `tar`, Python 3.11 or 3.12 and about 1 GB of disk space. The
-committed results were produced with Python 3.11.18 and the versions pinned in `requirements.txt`. A fresh clone with
-Python 3.12.3 and the same pins installs, passes the tests and reproduces the point estimates exactly.
+committed results were produced with Python 3.11.18 and the versions pinned in `requirements.txt`. With Python 3.12.3
+and the same pins, a fresh clone installs, passes the tests, and the full re-run reproduces every number exactly,
+confidence intervals included.
 
 ```bash
 git clone <this repository> && cd <repository folder>
