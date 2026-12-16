@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{The ladder of models. Each model adds the measures of its row to the previous one. Test set, n = 5{,}683. Step: gain in AUROC over the previous model [95\% examiner-clustered CI]. Alone: gain when only the row's measures are added to M0 (post hoc; CIs in Fig.~\ref{fig:groups}; $^{\ast}$M1 and M2 together). Bold: CI above 0 and gain $\ge +0.02$; $^{\dagger}$: CI excludes 0, gain below $+0.02$.}
+\label{tab:ladder}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.3cm}ccc@{}}
+\toprule
+Model & Measures added & AUROC & Step & Alone \\
+\midrule
+M0 & Baseline: form of the application; subclass, art unit and half-year; no text & 0.687 &  &  \\
+M1 & Fleming familiarity of the IPC codes & 0.687 & +0.000 [$-$0.001, 0.002] &  \\
+M2 & Atypicality, peculiarity, new words & 0.687 & $-$0.000 [$-$0.002, 0.002] & +0.000$^{\ast}$ \\
+M3 & Similarity of claim~1 to the nearest earlier documents & 0.691 & +0.004 [$-$0.000, 0.008] & +0.005$^{\dagger}$ \\
+M4 & Coverage of claim~1's elements by one ($A_1$) or two ($A_2$) earlier documents (new) & 0.692 & +0.001 [$-$0.002, 0.004] & +0.003 \\
+M5 & Examiner familiarity: similarity of claim~1 to the examiner's own earlier work (new) & 0.691 & $-$0.001 [$-$0.003, 0.000] & +0.001 \\
+M6 & Examiner history: past \sect{102} and \sect{103} rates of the examiner and the art unit & 0.753 & \textbf{+0.062 [0.048, 0.077]} & \textbf{+0.064} \\
+\bottomrule
+\end{tabular}
+\end{table}
