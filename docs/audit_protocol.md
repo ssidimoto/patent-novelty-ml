@@ -20,8 +20,8 @@ Reproduce the two agreement figures:
 # Reading USPTO non-final rejections (blind annotation)
 
 You are one of five independent annotators. Your reading is compared afterwards with labels that
-you must NOT see. Do not open anything outside `/tmp/claude-1000/s/848605879872/scratchpad/audit/`.
-In particular never open `/home/anas/ml_prj` (it holds the labels) and never read another batch's results.
+you must NOT see. Do not open anything outside `<audit folder>/` (local paths redacted in this copy).
+In particular never open `<repository checkout>` (it holds the labels) and never read another batch's results.
 
 ## Input
 - `batch<k>.csv`: your 10 rows (app_id, ifw_number, first_ctnf_date, claim1_text = claim 1 as filed/published).
