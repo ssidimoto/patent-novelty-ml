@@ -20,7 +20,7 @@ What is copied exactly from their code
   (len > 1, not a stopword, not numeric, not roman on the raw token); then both words are stemmed.
 - Keyword combinations: all unordered pairs of the patent's keywords, wherever they occur.
 
-What differs, and why (see notes/p2_r3_decisions_draft.md)
+What differs, and why (see the R3 rows of DECISIONS.md, 2026-12-15)
 - "New" = absent from every prior document dated strictly before the focal filing date t_i (`as_of_date`).
   Prior grants are dated by their *issue* date (text public on that day), not ordered by filing date as in Arts.
 - No corpus-wide "appears in only one patent" filter: Arts computed it over 1969-2018, i.e. with future patents

@@ -3,7 +3,7 @@ Public PAIR, tables last updated 2017-10-12; activity through mid-2017).
 
 The USPTO Open Data Portal now needs an account we cannot create, so this public BigQuery copy replaces the
 2022 release. Column names of the three tables we use are identical to the 2022 CSV headers, so the files
-written to data/raw/patex/ drop into scripts/build_p1.py and scripts/run_g1.py unchanged.
+written to data/raw/patex/ drop into scripts/build_p1.py unchanged.
 
 Only rows of our population are exported (filter passed as a query parameter, never inlined).
 """

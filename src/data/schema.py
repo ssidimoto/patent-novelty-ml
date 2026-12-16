@@ -7,7 +7,7 @@ SLICE_REQUIRED = [
     "claim1_words", "n_claims", "n_indep_claims", "n_codes", "small_entity", "foreign_priority", "pct_371",
     "pgpub_number", "patent_number",
 ]
-# Extra columns P1 adds (documented in notes/schemas.md). None of them is outcome-derived.
+# Extra columns P1 adds (documented in docs/schemas.md). None of them is outcome-derived.
 SLICE_EXTRA = ["examiner_key", "claim1_cancelled_in_pub", "claims_parse_ok", "pct_371_text", "art_unit_app"]
 
 R0_CONTROLS = ["claim1_words", "n_claims", "n_indep_claims", "n_codes", "small_entity", "foreign_priority", "pct_371"]

@@ -1,2 +1,0 @@
-source,families,multi_member_families,apps_in_multi_member,dropped_family_conflicts
-PatEx continuity_parents (19399 rows); PatEx foreign_priority (11372 rows); identical normalised abstract (>= 100 chars) + abstract TF-IDF cosine >= 0.9,25865,567,1631,119

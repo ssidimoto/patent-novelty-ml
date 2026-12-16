@@ -4,7 +4,7 @@ Writes
   reports/phase0_table.csv, reports/phase0_criteria.csv   (8 candidate subclasses; test window: counts only)
   data/processed/neighbourhood.csv (+ neighbourhood_v0.csv, same content) and reports/neighbourhood_summary.csv
   reports/audit.csv     (50 training first actions to check by hand; never overwritten once filled in)
-  notes/schemas.md      (columns and types of every raw and processed file)
+  docs/schemas.md       (columns and types of every raw and processed file)
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from src.data.population import load_metadata, select_population  # noqa: E402
 from src.data.splits import VAL_END  # noqa: E402
 
 RAW, INTERIM, PROCESSED = ROOT / "data" / "raw", ROOT / "data" / "interim", ROOT / "data" / "processed"
-EVAL, REPORTS, NOTES = ROOT / "data" / "eval_only", ROOT / "reports", ROOT / "notes"
+EVAL, REPORTS, NOTES = ROOT / "data" / "eval_only", ROOT / "reports", ROOT / "docs"
 CANDIDATES = ("A61B", "H04W", "H01L", "A61K", "G06F", "H04L", "H04N", "G06Q")
 META = RAW / "hupd" / "hupd_metadata_2022-02-22.feather"
 
@@ -140,7 +140,7 @@ def schemas(meta):
         lines.append(f"- `{f.name}` ({n:,} rows): " + ", ".join(cols))
     lines.append("")
     (NOTES / "schemas.md").write_text("\n".join(lines) + "\n")
-    log("notes/schemas.md written")
+    log("docs/schemas.md written")
 
 
 def main():
