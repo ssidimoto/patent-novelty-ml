@@ -9,8 +9,9 @@ PY     := $(VENV)/bin/python
 
 FULL_OUT  ?= reproduction/reports
 QUICK_OUT ?= reproduction/quick
+TABLE1_OUT ?= reproduction/table1
 
-.PHONY: help setup data test quick reproduce reproduce-test check tables report analyses \
+.PHONY: help setup data test table1 quick reproduce reproduce-test check tables report analyses \
         rehearsal posthoc-val posthoc-test lgbm robustness variance hypotheses g3 g2
 
 help:  ## list the targets
@@ -28,7 +29,11 @@ data:  ## extract replication/data.tar.gz into data/ and verify the checksums
 test:  ## unit tests and leakage checks (about 1 min)
 	$(PY) -m pytest -q
 
-quick:  ## every analysis with 200 bootstrap draws; compares point estimates (about 15 min with -j4)
+table1:  ## Table I of the report (groups vs M0, validation and test), 2,000 draws, exact check (about 3 min)
+	$(MAKE) -j2 posthoc-val posthoc-test OUT=$(TABLE1_OUT) NB=2000
+	$(PY) scripts/check_reproduction.py --reproduced $(TABLE1_OUT) --only posthoc_groups/
+
+quick:  ## every analysis with 200 bootstrap draws; compares point estimates (about 40 min with -j4)
 	$(MAKE) analyses OUT=$(QUICK_OUT) NB=200 NB_ROB=200
 	$(PY) scripts/check_reproduction.py --reproduced $(QUICK_OUT) --quick
 
@@ -36,7 +41,7 @@ reproduce:  ## every analysis with the committed number of draws; compares every
 	$(MAKE) analyses OUT=$(FULL_OUT) NB=2000 NB_ROB=1000
 	$(PY) scripts/check_reproduction.py --reproduced $(FULL_OUT)
 
-reproduce-test:  ## re-execute the pre-registered test run into reproduction/reports/test_run (about 45 min)
+reproduce-test:  ## re-execute the pre-registered test run into reproduction/reports/test_run (about 1 h)
 	REPORTS_DIR=$(FULL_OUT) $(PY) scripts/reproduce_test.py --n-boot 2000
 
 check:  ## compare reproduction/reports with reports (after `make reproduce` and/or `make reproduce-test`)

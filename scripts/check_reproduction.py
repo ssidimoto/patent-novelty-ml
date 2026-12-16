@@ -1,12 +1,12 @@
 """Compare a re-run of the analyses (default reproduction/reports/) with the committed results (reports/).
 
-  python scripts/check_reproduction.py [--reproduced reproduction/reports] [--quick] [--atol 5e-4]
+  python scripts/check_reproduction.py [--reproduced reproduction/reports] [--quick] [--atol 5e-4] [--only PREFIX ...]
 
 Every committed result file that the replication package can regenerate is compared with its re-run: rows are
 matched on the text columns (model, comparison, subset, ...), numbers must agree within --atol. With --quick (a
 re-run with fewer bootstrap draws) the bootstrap columns (confidence intervals, p-values, draw counts) are skipped
 and only point estimates are compared. Files of the test-set reproduction are checked when
-<reproduced>/test_run/ exists. Also checked: no error recorded in the re-runs' run_info.json, and the SHA-256 of
+<reproduced>/test_run/ exists. --only restricts the check to files whose path starts with one of the prefixes. Also checked: no error recorded in the re-runs' run_info.json, and the SHA-256 of
 PREREGISTRATION.md equals the one recorded by the pre-registered test run.
 Exit code 1 if anything fails.
 """
@@ -106,11 +106,14 @@ def main():
     ap.add_argument("--committed", default=str(ROOT / "reports"))
     ap.add_argument("--quick", action="store_true", help="skip bootstrap columns (re-run with fewer draws)")
     ap.add_argument("--atol", type=float, default=5e-4)
+    ap.add_argument("--only", nargs="+", default=None, metavar="PREFIX", help="check only these files, e.g. posthoc_groups/")
     a = ap.parse_args()
     rep, com = Path(a.reproduced), Path(a.committed)
     files = dict(VAL_FILES)
     if (rep / "test_run").exists():
         files.update(TEST_FILES)
+    if a.only:
+        files = {f: how for f, how in files.items() if f.startswith(tuple(a.only))}
     fails, rows = 0, []
     for f, how in files.items():
         if not (rep / f).exists():

@@ -14,7 +14,7 @@ The report is [`tex/report.tex`](tex/report.tex). This README explains how to ch
 **Contents**
 
 1. [Main result](#main-result)
-2. [Quick start (about 20 minutes)](#quick-start-about-20-minutes)
+2. [Quick start (about 5 minutes)](#quick-start-about-5-minutes)
 3. [Reproducing the results](#reproducing-the-results)
 4. [Where each number of the report comes from](#where-each-number-of-the-report-comes-from)
 5. [Repository structure](#repository-structure)
@@ -50,26 +50,35 @@ the report.
 - **§103 vs §102:** the examiner's history helps more for §103 than for §102. The difference of gains is +0.027
   [+0.017, +0.037].
 
-## Quick start (about 20 minutes)
+## Quick start (about 5 minutes)
 
-You need Linux or macOS (on Windows, use WSL), `make`, `tar`, Python 3.11 and about 1 GB of disk space. The results
-were produced with Python 3.11.18 and the exact versions pinned in `requirements.txt`.
+You need Linux or macOS (on Windows, use WSL), `make`, `tar`, Python 3.11 or 3.12 and about 1 GB of disk space. The
+committed results were produced with Python 3.11.18 and the versions pinned in `requirements.txt`. A fresh clone with
+Python 3.12.3 and the same pins installs, passes the tests and reproduces the point estimates exactly.
 
 ```bash
 git clone <this repository> && cd <repository folder>
-make setup     # .venv + pinned packages (PYTHON=python3.11 make setup to choose the interpreter)
+make setup     # .venv + pinned packages, about 1 min (PYTHON=python3.11 make setup to choose the interpreter)
 make data      # extracts replication/data.tar.gz (17 MB) into data/ and verifies the SHA-256 checksums
-make test      # unit tests and leakage checks, including the checks on the real data (about 1 min)
-make -j4 quick # re-runs every analysis with 200 bootstrap draws and compares the point estimates (QUICK_TIME)
+make test      # unit tests and leakage checks, including the checks on the real data, about 1 min
+make table1    # re-runs Table I (validation and test, 2,000 draws) and checks it exactly, about 3 min
 ```
 
-`make quick` ends with a table that marks every result file PASS or FAIL against the committed one (see
-[below](#what-the-check-compares)). For the exact numbers, confidence intervals included, run `make -j4 reproduce`
-(FULL_TIME) and `make reproduce-test` (TEST_TIME). `make help` lists every target.
+`make table1` ends with a table that marks every result file PASS or FAIL against the committed one (see
+[below](#what-the-check-compares)). To check everything else:
 
-Nothing is written into `reports/`. Re-runs go to `reproduction/`, which git ignores.
+- `make -j4 quick` (about 40 min) re-runs every analysis with 200 bootstrap draws and compares the point estimates.
+- `make -j4 reproduce` (about 1 h) re-runs them with the committed numbers of draws and compares everything,
+  confidence intervals included.
+- `make reproduce-test` (about 1 h) re-executes the test run.
+
+`make help` lists every target. Nothing is written into `reports/`: re-runs go to `reproduction/`, which git ignores.
 
 ## Reproducing the results
+
+We ran every target below on the replication package (16 cores). Every regenerated file equals the committed one, with
+a maximum difference of 0: 24 result files of the validation and training analyses, and the 9 files of the test run,
+including the per-application predictions.
 
 ### What the replication package contains
 
@@ -103,9 +112,10 @@ We checked that both re-runs below reproduce the committed numbers on this packa
 | Target                | What it runs                                                                                                     | Time on 16 cores |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------- |
 | `make test`           | `pytest`: labels, claim parser, families and split, every feature (no use of future data), metrics, bootstrap, the test-run guard, and the leakage checks on the real files | about 1 min |
-| `make -j4 quick`      | every analysis below with 200 bootstrap draws, then `check_reproduction.py --quick` (point estimates only)       | QUICK_TIME       |
-| `make -j4 reproduce`  | every analysis below with the committed numbers of draws, then `check_reproduction.py` (everything)            | FULL_TIME        |
-| `make reproduce-test` | the pre-registered test run, re-executed into `reproduction/reports/test_run/` (see [Pre-registration](#pre-registration-test-set-and-post-hoc-analyses)) | TEST_TIME |
+| `make table1`         | the two post hoc runs behind Table I (validation and test) with 2,000 draws, then the exact check of their four files | about 3 min |
+| `make -j4 quick`      | every analysis below with 200 bootstrap draws, then `check_reproduction.py --quick` (point estimates only)       | about 40 min     |
+| `make -j4 reproduce`  | every analysis below with the committed numbers of draws, then `check_reproduction.py` (everything)            | about 1 h        |
+| `make reproduce-test` | the pre-registered test run, re-executed into `reproduction/reports/test_run/` (see [Pre-registration](#pre-registration-test-set-and-post-hoc-analyses)) | about 1 h |
 | `make check`          | `check_reproduction.py` on `reproduction/reports/` (after `reproduce` and/or `reproduce-test`)                 | seconds          |
 | `make tables`         | regenerates `tex/generated/` and `tex/figures/` from `reports/`; afterwards `git status tex/` should show no change | seconds     |
 | `make report`         | builds `tex/report.pdf` (needs LaTeX; or upload `tex/` to Overleaf and compile `report.tex`)                    | seconds          |
