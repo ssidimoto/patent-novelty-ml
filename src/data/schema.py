@@ -1,4 +1,4 @@
-"""The interface contract (TEAM_WORKPLAN §2). Shared by the builders and the leakage checks."""
+"""The interface contract. Shared by the builders and the leakage checks."""
 
 SLICE_REQUIRED = [
     "app_id", "filing_date", "first_ctnf_date", "ipc_main", "ipc_codes", "cpc_codes",
@@ -7,9 +7,9 @@ SLICE_REQUIRED = [
     "claim1_words", "n_claims", "n_indep_claims", "n_codes", "small_entity", "foreign_priority", "pct_371",
     "pgpub_number", "patent_number",
 ]
-# Extra columns P1 adds (documented in docs/schemas.md). None of them is outcome-derived.
+# Extra slice columns. None of them is outcome-derived.
 SLICE_EXTRA = ["examiner_key", "claim1_cancelled_in_pub", "claims_parse_ok", "pct_371_text", "art_unit_app"]
-# Columns left out of the replication package (scripts/make_replication_data.py): full text that no analysis reads,
+# Columns left out of the replication package (scripts/reproduction/make_replication_data.py): full text that no analysis reads,
 # and the examiner name columns (examiner_key is shipped pseudonymised).
 SLICE_NOT_IN_REPLICATION = ["title", "abstract", "claims_text", "examiner_name", "examiner_id"]
 

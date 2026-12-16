@@ -1,4 +1,4 @@
-"""R2: combinatorial novelty from Foster, Shi & Evans (2021) §4.1 (PLAN §4.1 R2). No labels used.
+"""R2: combinatorial novelty from Foster, Shi & Evans (2021) §4.1. No labels used.
 
 Network. Nodes are IPC main groups (`MainGroupParser`). Prior documents are those **published strictly before a
 fixed cutoff** (default 2011-01-01, earlier than every focal filing date: the slice is filed 2011-01-01 ..

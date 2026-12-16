@@ -1,4 +1,4 @@
-"""Examiner history (TEAM_WORKPLAN §2.4, owner P2) and the N5 benchmark (PLAN §4.2).
+"""Examiner history and the N5 benchmark.
 
 examiner_history: one row per non-final rejection (CTNF) in Lu et al., mailed 2008-2015, of any application
 whose examiner of record is an examiner of the slice. The examiner of record comes from the HUPD metadata

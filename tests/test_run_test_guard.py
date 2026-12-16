@@ -1,4 +1,4 @@
-"""The test-set run (TEAM_WORKPLAN §2.2 "test lock"; PLAN §5.1): guarded, once, only reader of data/locked/.
+"""The test-set run: guarded, once, only reader of data/locked/.
 Toy project folders only: the real test set is never touched by the test suite."""
 import inspect
 import json
@@ -85,7 +85,7 @@ def test_runs_once_then_refuses(tmp_path):
     # every pre-registered analysis comes out of this one call: both targets, pooled and per subclass
     assert set(m.target) == {"core", "multi"}
     assert set(m[m.by == "subclass"].subset) == {"pooled", "A61B", "H04W"}
-    assert set(m[m.by == "filing_quarter"].subset) == {"2012Q3", "2012Q4"}      # PLAN §5.4 "test months"
+    assert set(m[m.by == "filing_quarter"].subset) == {"2012Q3", "2012Q4"}      # the test months
     with pytest.raises(TestRunRefused, match="already"):
         run_test_once(tmp_path, CONFIRM_PHRASE, n_boot=20, cv_folds=2)
 
@@ -95,7 +95,7 @@ def test_marker_is_written_before_the_locked_read(tmp_path, monkeypatch):
     _project(tmp_path); _prereg(tmp_path)
 
     def boom(*a, **k):
-        assert (tmp_path / "reports" / "test_run" / "STARTED.json").exists()
+        assert (tmp_path / "results" / "test_preregistered" / "STARTED.json").exists()
         raise KeyboardInterrupt
 
     monkeypatch.setattr(test_run, "run_ladder", boom)

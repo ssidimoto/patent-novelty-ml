@@ -1,4 +1,4 @@
-"""Metrics for the binary and 3-class targets (PLAN §5.4). Not accuracy.
+"""Metrics for the binary and 3-class targets. Not accuracy.
 
 All functions accept optional sample weights; the clustered bootstrap passes resampling counts as
 weights (a weight of k is the same as the row appearing k times).

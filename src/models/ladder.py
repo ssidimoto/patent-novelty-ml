@@ -1,4 +1,4 @@
-"""The model ladder (PLAN §5.3) and its primary comparisons.
+"""The model ladder and its primary comparisons.
 
 Every rung adds a feature family to the previous one. A rung runs only if the feature files that feed it
 are present (P2: features_classic.parquet, P3: features_text.parquet); missing rungs are skipped.
@@ -46,11 +46,11 @@ RUNGS = {
     "M7": ["R0", "R1", "R2", "R3", "R4", "R5", "N1", "N2", "N4", "N5"],
 }
 # Additive fixed effects (review finding: art unit x half-year had 915 levels for 11.8k training rows and
-# 5.5% of validation rows fell in a level unseen in training). "interaction" keeps PLAN's art unit x half-year.
+# 5.5% of validation rows fell in a level unseen in training). "interaction" keeps the original art unit x half-year.
 FE = ["ipc_main", "art_unit_fe", "half_year"]
 FE_INTERACTION = ["ipc_main", "au_half"]
 MIN_LEVEL = 5          # levels with fewer training rows (and unseen levels) share one "infrequent" column
-# Primary list as frozen in PREREGISTRATION.md (2026-12-15). PLAN §5.3 had M4 vs M3 and M5 vs M4: Gate G2 = NO-GO
+# Primary list as frozen in PREREGISTRATION.md (2026-12-15). The initial plan had M4 vs M3 and M5 vs M4: Gate G2 = NO-GO
 # (fallback: whole-claim maxsim, so M3 vs M2 replaces M4 vs M3) and Gate G3 = NO-GO (M5 vs M4 is not added) moved
 # them to secondary. M7 vs M5 was promoted from secondary after the validation results (disclosed in the prereg).
 # The rung composition is unchanged: the models are the ones validated.

@@ -1,4 +1,4 @@
-"""The focal population (PLAN §3.4), selected from HUPD metadata.
+"""The focal population, selected from HUPD metadata.
 
 Utility applications, originals (`continuation` = 0: no CON/CIP/DIV), pre-AIA
 (`aia_first_to_file` == 'false'), main IPC subclass in the chosen set, filed 2011-01-01..2012-12-31.
@@ -53,7 +53,7 @@ def select_population(meta: pd.DataFrame, subclasses=DEFAULT_SUBCLASSES, start=S
 
 
 def patex_exclusions(pop: pd.DataFrame, cont: pd.DataFrame, app_data: pd.DataFrame):
-    """PLAN §3.4 population rules checked against PatEx: no CON/CIP/DIV parent, pre-AIA, regular utility.
+    """Population rules checked against PatEx: no CON/CIP/DIV parent, pre-AIA, regular utility.
     Applications absent from PatEx application_data are kept (cannot be checked) and counted.
     Returns (kept population, yield rows)."""
     from src.data.ids import normalize_app_id

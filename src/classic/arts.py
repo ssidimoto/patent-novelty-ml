@@ -1,4 +1,4 @@
-"""R3: Arts, Hou & Gomez (2021) "new word", "new bigram", "new keyword combination" (PLAN §4.1 R3).
+"""R3: Arts, Hou & Gomez (2021) "new word", "new bigram", "new keyword combination".
 
 Source. Arts S., Hou J., Gomez J.C. (2021), Natural language processing to identify the creation and impact
 of new technologies in patent text: code, data, and new measures. Research Policy 50(2) 104144, §3.

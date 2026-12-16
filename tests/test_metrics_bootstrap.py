@@ -1,4 +1,4 @@
-"""Evaluation harness (PLAN §5.4): metrics and the examiner-clustered paired bootstrap."""
+"""Evaluation harness: metrics and the examiner-clustered paired bootstrap."""
 import numpy as np
 import pandas as pd
 import pytest

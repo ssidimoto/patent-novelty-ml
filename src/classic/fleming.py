@@ -1,4 +1,4 @@
-"""R1: Fleming (2001) familiarity, adapted (PLAN §4.1 R1). Pure functions of code lists and dates; no labels.
+"""R1: Fleming (2001) familiarity, adapted. Pure functions of code lists and dates; no labels.
 
 For a focal application i filed at tᵢ (the as-of date) with distinct codes Jᵢ at one granularity:
 
@@ -9,8 +9,8 @@ For a focal application i filed at tᵢ (the as-of date) with distinct codes J�
 
 Prior set: documents k **published strictly before tᵢ** (pub_k < tᵢ); ages use their filing dates t_k
 (Fleming dates both sides by application; Tan used the grant date of k). Ages in days / 365.25; τ = 5 years.
-Codes never used before tᵢ contribute I_ij = 0 to the mean. R and C are not square-rooted (PLAN Appendix B:
-R = 0.3679, C = 1); F is (PLAN §4.1). The caller passes de-duplicated code lists at one granularity
+Codes never used before tᵢ contribute I_ij = 0 to the mean. R and C are not square-rooted (worked example in tests/test_classic_fleming.py:
+R = 0.3679, C = 1); F is. The caller passes de-duplicated code lists at one granularity
 (subgroup = full code, main group = `MainGroupParser.main_groups`).
 
 As-of guarantee. `FamiliarityIndex` asserts at build time that filing ≤ publication for every prior document,

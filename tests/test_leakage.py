@@ -1,5 +1,5 @@
 import numpy as np
-"""Leakage checks (TEAM_WORKPLAN P1 task 6) on toy data: each check must catch its leak."""
+"""Leakage checks on toy data: each check must catch its leak."""
 import pandas as pd
 import pytest
 

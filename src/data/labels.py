@@ -1,6 +1,6 @@
 """P1 — Labels from the Lu et al. (2017) Office Action Research Dataset.
 
-Core label (PLAN.md §3.4): status of claim 1 at the *earliest non-final rejection* (CTNF)
+Core label: status of claim 1 at the *earliest non-final rejection* (CTNF)
     '102'      claim 1 appears in at least one §102 row   (§102/§103 in the alternative counts as §102)
     '103only'  claim 1 appears in a §103 row but in no §102 row
     'noart'    claim 1 has no prior-art rejection in that action
@@ -136,8 +136,8 @@ SELECT f.app_id,
        bool_or(c.ifw_number IS NULL)      AS no_rejection_rows,   -- OA exists but has no rows in `rejections`
        max(f.rejection_101)               AS oa_has_101,
        max(f.rejection_102)               AS y102_app,            -- application-level: any §102 in the first CTNF
-       max(f.rejection_103)               AS y103_app,            -- (robustness label, PLAN §5.1)
-       max(f.cite103_eq1)                 AS cite103_eq1,         -- raw: definitions still to verify (PLAN §9)
+       max(f.rejection_103)               AS y103_app,            -- (robustness label)
+       max(f.cite103_eq1)                 AS cite103_eq1,         -- raw: definitions still to verify
        max(f.cite103_max)                 AS cite103_max,
        max(f.oa_flag_header_missing)      AS oa_flag_header_missing,
        max(f.oa_flag_fp_missing)          AS oa_flag_fp_missing,
@@ -154,7 +154,7 @@ LEFT JOIN claim1 c ON c.ifw_number = f.ifw_number
 GROUP BY f.app_id, f.mail_dt
 """
 
-# y103_multi (PLAN §3.4 step 3). Lu et al. define, per office action:
+# y103_multi. Lu et al. define, per office action:
 #   cite103_eq1 = 1 if SOME §103 ground cites only one reference;
 #   cite103_max = the largest number of references in any §103 ground (overcounts with NPL / chemical codes).
 # The rejections table does not say which ground rejects claim 1, so:

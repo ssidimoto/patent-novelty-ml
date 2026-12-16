@@ -1,4 +1,4 @@
-"""R6-a (PLAN §4.1): TF-IDF + logistic regression on claim 1.
+"""R6-a: TF-IDF + logistic regression on claim 1.
 
 The vectoriser lives inside the pipeline, so its vocabulary and IDF are always fit on the training
 rows only. `text_scores` gives out-of-fold scores on training rows (for stacking, M6+M5) and

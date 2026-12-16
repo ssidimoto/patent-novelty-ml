@@ -1,4 +1,4 @@
-"""Phase-0 table (PLAN §3.3) and the citation neighbourhood (PLAN §3.6, TEAM_WORKPLAN §2.5)."""
+"""Phase-0 table and the citation neighbourhood."""
 import pandas as pd
 import pytest
 

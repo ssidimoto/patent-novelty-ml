@@ -1,4 +1,4 @@
-"""Priority families and the temporal, family-grouped split (PLAN §5.1)."""
+"""Priority families and the temporal, family-grouped split."""
 import pandas as pd
 import pytest
 

@@ -1,4 +1,4 @@
-"""Outcome-derived files for evaluation only (TEAM_WORKPLAN §2.4). Never features.
+"""Outcome-derived files for evaluation only. Never features.
 
 oa_rows   : every office action (CTNF/CTFR) of a slice application x its rejection rows (long format)
 citations : every Lu citation row of a slice application, with normalised cited-document IDs

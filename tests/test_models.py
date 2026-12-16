@@ -1,4 +1,4 @@
-"""Model ladder (PLAN §5.3), R6-a text baseline (§4.1) and robustness variants (§5.1), on synthetic data."""
+"""Model ladder, R6-a text baseline and robustness variants, on synthetic data."""
 import numpy as np
 import pandas as pd
 import pytest
@@ -175,7 +175,7 @@ def test_app_level_core_keeps_unlabelled_rows_missing():
 
 
 def test_m6_shares_controls_and_fixed_effects_with_m6_plus_m5():
-    """M6+M5 vs M6 must isolate the measures: both sides carry R0 + the same fixed effects (PLAN §5.3)."""
+    """M6+M5 vs M6 must isolate the measures: both sides carry R0 + the same fixed effects."""
     df = synthetic(1200)
     df["exam_maxsim"] = np.random.default_rng(1).normal(0, 1, len(df))      # N4 present -> M5 available
     res = run_ladder(df, df.split == "train", df.split == "val", n_boot=10, cv_folds=3, with_text=True)

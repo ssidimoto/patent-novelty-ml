@@ -1,4 +1,4 @@
-"""Gate G1 (PLAN §3.4 upgrade label; §8.1): the first action on the merits (FAOM) from PatEx `transactions`.
+"""Gate G1: the first action on the merits (FAOM) from PatEx `transactions`.
 
 Input: PatEx `transactions` (BigQuery 2017 snapshot; same header as the 2022 release:
 `application_number,event_code,recorded_date`). Event codes checked against `event_codes.csv`.

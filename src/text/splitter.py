@@ -1,4 +1,4 @@
-"""Claim-1 element splitter (PLAN §4.2 N1).
+"""Claim-1 element splitter.
 
 Rule, in order:
 1. The preamble ends at the first transitional phrase ("comprising", "consisting of", "including",

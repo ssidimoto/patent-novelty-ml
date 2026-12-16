@@ -7,7 +7,7 @@ from src.classic.fleming import FamiliarityIndex, familiarity_reference
 
 TAU = 5 * 365.25
 
-# PLAN Appendix B: focal filed 2011-01-01 with {A, B}; priors dated by filing (publication dates added, all
+# Worked example: focal filed 2011-01-01 with {A, B}; priors dated by filing (publication dates added, all
 # before the focal filing date).
 PRIOR = pd.DataFrame({
     "codes": [["A"], ["A", "B"], ["B"]],
@@ -33,7 +33,7 @@ def test_appendix_b_by_hand():
     assert out["comp_fam"] == pytest.approx(np.sqrt((I_A + I_B) / 2), rel=1e-12)
     assert out["comb_fam"] == pytest.approx(_w("2006-01-01"), rel=1e-12)
     assert out["comb_count"] == 1
-    # Appendix B uses whole years (e^(-1/5) + e^(-1) = 1.1866, ...); with days/365.25 they agree to ~2e-4
+    # The worked example uses whole years (e^(-1/5) + e^(-1) = 1.1866, ...); with days/365.25 they agree to ~2e-4
     assert I_A == pytest.approx(1.1866, rel=1e-3) and I_B == pytest.approx(0.5032, rel=1e-3)
     assert out["comp_fam"] == pytest.approx(0.9192, rel=1e-3)
     assert out["comb_fam"] == pytest.approx(0.3679, rel=1e-3)

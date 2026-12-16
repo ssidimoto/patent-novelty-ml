@@ -1,4 +1,4 @@
-"""Mixed-effects variance decomposition (PLAN §5.2 H6 should-have): random intercepts for examiner and
+"""Mixed-effects variance decomposition: random intercepts for examiner and
 art unit in a logit; shares on the latent scale (residual variance pi^2/3)."""
 import numpy as np
 import pandas as pd

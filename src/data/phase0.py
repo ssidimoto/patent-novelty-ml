@@ -1,4 +1,4 @@
-"""Phase-0 table (PLAN §3.3; TEAM_WORKPLAN P1 task 2): per main-IPC subclass x filing period.
+"""Phase-0 table: per main-IPC subclass x filing period.
 
 Periods: 2011, 2012H1 (train/val window) and 2012H2-test. For the test window only counts that use no
 label value are shown (originals, applications with a CTNF); every label-derived share is left empty,
@@ -57,7 +57,7 @@ def phase0_table(pop: pd.DataFrame, lab: pd.DataFrame, cites: pd.DataFrame, min_
 
 
 def phase0_criteria(t: pd.DataFrame, min_per_year: int = 4000) -> pd.DataFrame:
-    """PLAN §3.3 criteria per subclass. Shares pool 2011 + 2012H1 (weighted by usable rows)."""
+    """Phase-0 criteria per subclass. Shares pool 2011 + 2012H1 (weighted by usable rows)."""
     out = []
     for sub, g in t.groupby("ipc_main"):
         g = g.set_index("period")

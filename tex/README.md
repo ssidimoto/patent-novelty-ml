@@ -15,8 +15,8 @@ followed by the appendix (ethical risk assessment, use of AI); neither counts to
 | ------------------------------ | --------------------------------------------------------------------------------------------- |
 | `report.tex`                   | the report                                                                                    |
 | `references.bib`               | bibliography                                                                                  |
-| `generated/`                   | tables and number macros written by `scripts/make_report_tables.py` and `scripts/make_short_report.py` from `reports/`; do not edit by hand |
-| `figures/`                     | the two figures, written by `scripts/make_short_report.py`                                    |
+| `generated/`                   | tables and number macros written by `scripts/report/make_ladder_numbers.py` and `scripts/report/make_tables_figures.py` from `results/`; do not edit by hand |
+| `figures/`                     | the two figures, written by `scripts/report/make_tables_figures.py`                                    |
 | `IEEEtran.cls`, `IEEEtran.bst` | IEEE class and bibliography style (from CTAN), so the build does not depend on the installed distribution |
 | `Makefile`                     | build with `latexmk`, or with `pdflatex` + `bibtex`                                           |
 

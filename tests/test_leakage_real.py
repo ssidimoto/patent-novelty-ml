@@ -14,7 +14,7 @@ from src.eval.leakage import (check_family_split, check_label_lock, check_no_out
 
 ROOT = Path(__file__).resolve().parents[1]
 P, E = ROOT / "data" / "processed", ROOT / "data" / "eval_only"
-# the slim replication package (scripts/make_replication_data.py, extracted by `make data`) instead of the full build
+# the slim replication package (scripts/reproduction/make_replication_data.py, extracted by `make data`) instead of the full build
 REPLICATION = (ROOT / "data" / "MANIFEST.sha256").exists()
 need = pytest.mark.skipif(not (P / "slice.parquet").exists() or not (P / "labels.parquet").exists(),
                           reason="contract files not built")

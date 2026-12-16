@@ -1,4 +1,4 @@
-"""Leakage checks (TEAM_WORKPLAN P1 task 6; PLAN §3.5 threats 6-8 and §4 "rule for every measure").
+"""Leakage checks.
 
 1. No priority family in two splits.
 2. labels.parquet holds no test-split application (test labels live in data/locked/ only).

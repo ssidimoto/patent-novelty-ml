@@ -1,0 +1,4 @@
+subset,n_apps,top20_share_cov,top20_share_cos,median_pct_cov,median_pct_cos,mean_gain_cov_vs_cos,ci_low,ci_high
+all forced refs (original definition),3389,0.2325,0.1688,0.6,1.0,0.2106,0.1977,0.223
+ref already in top 50 (fair),1051,0.4605,0.5442,0.24,0.1633,-0.0564,-0.0779,-0.0347
+ref outside top 50,2338,0.13,0.0,0.78,1.0,0.3306,0.3184,0.3438

@@ -1,4 +1,4 @@
-"""Priority-family grouping (PLAN §3.5 threat 6; TEAM_WORKPLAN §2.1 `family_id`).
+"""Priority-family grouping.
 
 Two focal applications are in one family if they are connected by any link:
 - PatEx `continuity_parents` (2022 header: application_number, parent_application_number,

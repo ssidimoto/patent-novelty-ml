@@ -1,4 +1,4 @@
-"""Population filter (PLAN §3.4): utility, original (continuation = 0), pre-AIA,
+"""Population filter: utility, original (continuation = 0), pre-AIA,
 main IPC in the chosen subclasses, filed 2011-01-01 .. 2012-12-31."""
 import pandas as pd
 

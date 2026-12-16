@@ -1,4 +1,4 @@
-"""Domain neighbourhood of the prior-art corpus (PLAN §3.6, TEAM_WORKPLAN §2.5).
+"""Domain neighbourhood of the prior-art corpus.
 
 The main-IPC subclasses that receive the examiner citations of the slice's TRAINING-period office
 actions, taken in decreasing order until `coverage` (default 90%) of the matched citations is reached.

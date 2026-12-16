@@ -1,9 +1,9 @@
-"""IPC code parsing for the classic measures (PLAN §4.1 R1/R2, threat 13).
+"""IPC code parsing for the classic measures.
 
 Scheme. HUPD `ipcr_labels` and the slice's `ipc_codes` are the same raw strings (checked: identical for all
 26,810 slice applications): ", "-separated IPC symbols with the space and the slash removed, e.g. `A61B50245`
 for "A61B 5/0245" and `G06Q3002` for "G06Q 30/02". We use IPC for focal and prior documents alike (one
-scheme, threat 13): CPC is ~0% before 2012 in HUPD.
+scheme): CPC is ~0% before 2012 in HUPD.
 
 Subgroup level (`_sg`). The full normalized code string (stripped, upper case). It needs no parsing.
 

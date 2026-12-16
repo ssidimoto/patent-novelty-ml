@@ -1,4 +1,4 @@
-"""Inference on hypothesis coefficients (PLAN §5.4 "tests with examiner-clustered standard errors"; §5.2 H6).
+"""Inference on hypothesis coefficients.
 
 clustered_logit: binomial GLM (logit link) on standardised numeric covariates + fixed-effect dummies, with
 cluster-robust (examiner) covariance. Coefficients are per one SD of the covariate.

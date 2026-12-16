@@ -1,4 +1,4 @@
-"""Hypothesis-coefficient inference (PLAN §5.4): logit with examiner-clustered standard errors, joint Wald tests,
+"""Hypothesis-coefficient inference: logit with examiner-clustered standard errors, joint Wald tests,
 McFadden R² (H6 simple version)."""
 import numpy as np
 import pandas as pd

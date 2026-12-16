@@ -1,7 +1,7 @@
-"""Assemble the P1 contract files (TEAM_WORKPLAN §2.1-2.2) from in-memory tables.
+"""Assemble the data contract files (src/data/schema.py) from in-memory tables.
 
 make_slice  : population (HUPD metadata) + HUPD text + Lu first-CTNF info + families -> slice
-make_labels : Lu labels for slice applications, with the exclusions of PLAN §3.4 and a yield table
+make_labels : Lu labels for slice applications, with the label exclusions and a yield table
 lock_test   : split labels into train/val (shareable) and test (data/locked/ only)
 """
 from __future__ import annotations
@@ -113,7 +113,7 @@ G1_COLS = ["faom_type", "faom_date", "faom_mail_date", "restriction_before_faom"
 
 
 def make_labels(sl: pd.DataFrame, lab: pd.DataFrame, pop: pd.DataFrame, g1: pd.DataFrame | None = None):
-    """Return (labels for all splits, yield table). Exclusions follow PLAN §3.4.
+    """Return (labels for all splits, yield table).
 
     g1: src.data.g1.faom_label output (PatEx transactions). When given, `y_faom3` is filled and applications whose
     first action on the merits is an allowance / Quayle action are added even without a CTNF in Lu (y_core NA).

@@ -1,9 +1,9 @@
-"""Variance decomposition with a mixed-effects logit (PLAN §5.2, H6 "should"; owner P1).
+"""Variance decomposition with a mixed-effects logit (hypothesis H6).
 
 logit P(y=1) = b0 + u_examiner + u_art_unit, with u ~ N(0, sd^2), fit by variational Bayes
 (statsmodels BinomialBayesMixedGLM). Shares on the latent scale: sd^2 / (sd_ex^2 + sd_au^2 + pi^2/3).
 Examiners and art units are crossed, not nested (an examiner can move between art units).
-Only examiners with >= `min_apps` applications enter (PLAN §3.5 threat 11 uses 20 for examiner analyses).
+Only examiners with >= `min_apps` applications enter (the examiner analyses use 20).
 """
 from __future__ import annotations
 

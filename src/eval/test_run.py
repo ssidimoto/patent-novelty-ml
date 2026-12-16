@@ -1,22 +1,22 @@
-"""The one test-set run (PLAN §5.1 "locked test set"; TEAM_WORKPLAN §3 "Test-set run").
+"""The one test-set run.
 
 This is the ONLY code that reads data/locked/. It refuses unless
   1. PREREGISTRATION.md exists and has exactly one "Status:" line, and that line is "Status: FROZEN";
-  2. the caller passes the exact confirmation phrase (see scripts/run_test.py);
-  3. reports/test_run/ does not exist yet (the test set is evaluated once).
-It creates reports/test_run/STARTED.json BEFORE reading anything locked, so a crash or Ctrl-C still blocks a rerun.
+  2. the caller passes the exact confirmation phrase (see scripts/analysis/run_test.py);
+  3. results/test_preregistered/ does not exist yet (the test set is evaluated once).
+It creates results/test_preregistered/STARTED.json BEFORE reading anything locked, so a crash or Ctrl-C still blocks a rerun.
 
 Every pre-registered analysis comes out of this one call (`evaluate`), with models refit on train + val by the
 same procedure as on validation and scored on test:
-  - the ladder, targets core and multi; pooled, per IPC subclass, per filing quarter (PLAN §5.4 "across subclasses
-    and test months"), and two robustness subsets: claim 1 without a §101 rejection, unflagged office actions;
+  - the ladder, targets core and multi; pooled, per IPC subclass, per filing quarter, and
+    two robustness subsets: claim 1 without a §101 rejection, unflagged office actions;
     all from the same fitted models;
   - per-row predictions, reliability and ladder plots, fixed-effect coverage;
   - H6-simple (N5 examiner rates added to R0 + FE, for "has §102" and "has §103") with the difference of the two
     gains under one examiner-clustered bootstrap;
   - H2 (Tan): LPM with examiner fixed effects, unfamiliarity -> §102 / §103 on claim 1.
 The ladder files are written first. The extra analyses run afterwards, each guarded: an error there is recorded in
-run_info.json and never aborts the run. `scripts/rehearse_test_run.py` runs the same `evaluate` train -> val.
+run_info.json and never aborts the run. `scripts/analysis/rehearse_test_run.py` runs the same `evaluate` train -> val.
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ class TestRunRefused(RuntimeError):
 
 
 def _out(root: Path) -> Path:
-    return root / "reports" / "test_run"
+    return root / "results" / "test_preregistered"
 
 
 def guard(root, confirm: str) -> Path:
@@ -59,7 +59,7 @@ def guard(root, confirm: str) -> Path:
     if status != ["FROZEN"]:
         raise TestRunRefused(f"PREREGISTRATION.md needs exactly one 'Status: FROZEN' line (found Status lines: {status})")
     if confirm != CONFIRM_PHRASE:
-        raise TestRunRefused("wrong or missing --confirm phrase (see the docstring of scripts/run_test.py)")
+        raise TestRunRefused("wrong or missing --confirm phrase (see the docstring of scripts/analysis/run_test.py)")
     if _out(root).exists():
         raise TestRunRefused(f"the test set was already run (or a run started): {_out(root)} exists; results are frozen")
     return pre
@@ -90,7 +90,7 @@ def _fit_predict(d, num, y, tr, ev, C=1.0):
 
 
 def h6_simple(df, train, ev, n_boot=2000, seed=0) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Same specification as scripts/p23_hypotheses.py (H6-simple): R0 + FE vs R0 + FE + N5, LR with C = 1, for
+    """Same specification as scripts/analysis/hypotheses.py (H6-simple): R0 + FE vs R0 + FE + N5, LR with C = 1, for
     y102_h2 and y103_h2; plus the difference of the two ΔAUROC on the rows labelled for both, from one
     examiner-clustered bootstrap (the same resample for both outcomes)."""
     d = add_fixed_effects(df).reset_index(drop=True)
@@ -138,9 +138,9 @@ def h6_simple(df, train, ev, n_boot=2000, seed=0) -> tuple[pd.DataFrame, pd.Data
 
 # ---------------------------------------------------------------------------------------------------- H2
 def h2_tan(df, ev, root=ROOT_DEFAULT) -> pd.DataFrame:
-    """Tan's specification from scripts/p2_run_h2.py (lpm_fe: OLS, examiner FE, examiner-clustered SEs,
+    """Tan's specification from scripts/analysis/h2_tan.py (lpm_fe: OLS, examiner FE, examiner-clustered SEs,
     unfamiliarity = −fleming_comp_fam_mg standardised within the sample) on the evaluation rows."""
-    spec = importlib.util.spec_from_file_location("p2_run_h2", Path(root) / "scripts" / "p2_run_h2.py")
+    spec = importlib.util.spec_from_file_location("h2_tan", Path(root) / "scripts" / "analysis" / "h2_tan.py")
     h2 = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(h2)
     d = df.loc[np.asarray(ev, bool)].copy()

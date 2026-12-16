@@ -1,4 +1,4 @@
-"""Robustness variants (PLAN §5.1). All of them stay inside train + val: test rows are never touched."""
+"""Robustness variants. All of them stay inside train + val: test rows are never touched."""
 from __future__ import annotations
 
 import numpy as np

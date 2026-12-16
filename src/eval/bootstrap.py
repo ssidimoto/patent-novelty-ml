@@ -1,4 +1,4 @@
-"""Bootstrap clustered by examiner (PLAN §5.4).
+"""Bootstrap clustered by examiner.
 
 Applications of one examiner share the examiner's leniency, so they are not independent: we resample
 whole examiners with replacement. A resample is represented by row weights (the number of times the

@@ -1,4 +1,4 @@
-"""Hand audit of first actions (PLAN §3.5 threat 2; TEAM_WORKPLAN P1 task 5).
+"""Hand audit of first actions.
 
 `audit_sample` draws the sheet (training split only, 25 per subclass). A person opens each office
 action in USPTO Patent Center, reads claim 1's status and fills the audit_* columns. `audit_agreement`

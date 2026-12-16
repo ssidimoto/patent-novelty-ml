@@ -1,6 +1,6 @@
 """Identifier normalisers shared by every part of the project.
 
-Target formats (TEAM_WORKPLAN §2):
+Target formats:
 - app_id      : 8 digits, no slash or comma ('13264674').
 - pgpub       : 11 digits 'YYYYNNNNNNN', as in Lu et al. `citations.parsed` ('20090148965').
 - patent      : digits without leading zeros, letter prefix kept for design/reissue/plant

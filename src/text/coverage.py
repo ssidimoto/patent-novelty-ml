@@ -1,4 +1,4 @@
-"""N1 doctrine-mapped coverage (PLAN §4.2) on unit-normalised embeddings.
+"""N1 doctrine-mapped coverage on unit-normalised embeddings.
 
 s(e, d)   = max over passages p of d of cos(v_e, v_p)                      (element x document)
 softmin_e = mean of the two weakest elements (the single element if there is only one)

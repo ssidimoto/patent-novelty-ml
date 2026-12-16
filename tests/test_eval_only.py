@@ -1,4 +1,4 @@
-"""eval_only/ files (TEAM_WORKPLAN §2.4): office-action rows and citations of slice applications,
+"""eval_only/ files: office-action rows and citations of slice applications,
 with the test-split rows kept apart (they go to data/locked/)."""
 import duckdb
 import pandas as pd

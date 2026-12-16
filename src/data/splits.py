@@ -1,4 +1,4 @@
-"""Temporal split by filing date, grouped by priority family (PLAN §5.1).
+"""Temporal split by filing date, grouped by priority family.
 
 train: 2011-01 .. 2012-03 | val: 2012-04 .. 2012-06 | test: 2012-07 .. 2012-12.
 A family whose members fall in different periods is assigned to the split of its earliest-filed
