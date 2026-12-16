@@ -1,0 +1,17 @@
+\paragraph{Findings in brief}
+\begin{itemize}
+\item \emph{Prediction is modest and mostly structural.} On the test set, controls with art-unit and period fixed effects
+reach AUROC \tAUCMzero{} \tAUCciMzero; a TF-IDF text classifier alone reaches \tAUCRsixa.
+\item \emph{Novelty measures add almost nothing on top.} Classic measures \tDMtwoMzero, generic similarity
+\tDMthreeMtwo{} ($p$ \tPMthreeMtwo), all measures over the text model \tDMsixfiveMsix; the two gains that were
+significant on validation did not replicate. Classic measures do carry signal (+0.029 on validation without fixed
+effects), but it is the signal the fixed effects already hold.
+\item \emph{The doctrine-mapped hypothesis failed at its gate.} Element coverage ranks the examiner's \sect{102}
+reference \emph{worse} than whole-document similarity when both can see it. Examiner-relative familiarity does no better
+than a colleague's.
+\item \emph{Who examines matters most.} The examiner's and art unit's past rates add \tDMsevenMfive{} \tDciMsevenMfive,
+the only pre-registered comparison above the +0.02 bar, and more for \sect{103} than for \sect{102}.
+\item \emph{Tan's \sect{102} direction holds within examiner:} one SD of unfamiliarity lowers the chance of a
+\sect{102} on claim~1 by \tHtwoA{} on the test set. The sign is the same on train and validation, where it is not
+significant.
+\end{itemize}
