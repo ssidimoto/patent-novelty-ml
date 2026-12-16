@@ -116,7 +116,7 @@ def tab_groups(comp: dict, metr: dict):
         r"\begin{table}[t]",
         r"\centering",
         r"\caption{Gain in AUROC when each group of measures is added to the baseline M0 alone, with 95\% "
-        r"examiner-clustered CI (post hoc). Bold: CI above 0 and gain $\ge +0.02$; $^{\dagger}$: CI excludes 0, "
+        r"examiner-clustered CI (post hoc, uncorrected for the seven comparisons). Bold: CI above 0 and gain $\ge +0.02$; $^{\dagger}$: CI excludes 0, "
         rf"gain below $+0.02$. Validation n = {thou(nv)}, test n = {thou(nt)}.}}",
         r"\label{tab:groups}",
         r"\scriptsize",

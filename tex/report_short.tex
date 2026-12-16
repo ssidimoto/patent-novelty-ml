@@ -33,10 +33,10 @@ predicts which of the two its first claim receives. On 26{,}810 U.S.\ applicatio
 devices and wireless networks, we compare a baseline that knows only the form of the application and where and when it
 is examined (test AUROC \tAUCMzero) with three groups of measures: classic novelty measures from the literature,
 measures aimed at the two legal tests (embedding similarity to dated prior art and a new element-by-element coverage),
-and measures of the examiner (a new examiner-relative familiarity and the examiner's past rejection rates). On a test set
-read once, no novelty measure adds more than 0.005 AUROC to the baseline, and both new measures fail the validity
-checks we set for them.
-Only the examiner's history helps (\gtDNfive{} AUROC), and it helps more for obviousness than for anticipation.
+and measures of the examiner (a new examiner-relative familiarity and the examiner's past rejection rates). In a
+pre-registered analysis run once on a held-out test set, no novelty measure adds even 0.01 AUROC to the baseline, and
+both new measures fail the validity checks we set for them. Only the examiner's history helps (\tDMsevenMfive{} AUROC
+on top of all other measures), and it helps more for obviousness than for anticipation.
 \end{abstract}
 
 % ===========================================================================================================
@@ -64,8 +64,8 @@ coverage of claim elements by one or two documents (hypothesis H1);
 \item \textbf{examiner} measures: a new \emph{examiner-relative familiarity} (H4) and the examiner's past rejection
 rates (H6: the examiner matters more for \sect{103}).
 \end{itemize}
-Each new measure had a validity gate, decided on training data. The protocol was pre-registered and the test set read
-once.
+Each new measure had a validity gate, decided on training data. The protocol was pre-registered and run once on a
+held-out test set; the per-group comparisons we present were added afterwards, as a declared post hoc analysis.
 
 % ===========================================================================================================
 \section{Data}
@@ -101,8 +101,8 @@ of earlier applications~\cite{foster2021surprise,fleming2004science}; and Arts e
 word pairs absent from every earlier U.S.\ patent~\cite{arts2021nlp}. All are computed \emph{as of} the filing date and
 are adaptations, not exact replications (IPC as published, a window from 2006, granted patents only).
 
-\textbf{\sect{102}/\sect{103} measures.} We embed claim~1 and 745{,}475 earlier applications with
-PaECTER~\cite{ghosh2024paecter} and retrieve the 50 nearest documents published before the filing date.
+\textbf{\sect{102}/\sect{103} measures.} We embed claim~1 and 745{,}475 HUPD applications (filed
+2004--2012, in the 15 subclasses examiners cite most) with PaECTER~\cite{ghosh2024paecter} and retrieve the 50 nearest documents published before the filing date.
 \emph{Generic similarity} (R5): the maximum cosine, the mean of the top 10, and the number of very close documents.
 \emph{Doctrine-mapped coverage} (N1, new): claim~1 is split into elements $e_1,\dots,e_m$; each element is scored
 against the passages of each retrieved document, $s(e,d)=\max_{p\in d}\cos(v_e,v_p)$. Single-reference coverage, the
@@ -124,7 +124,7 @@ better than the same measure computed on a colleague's experience in the same ar
 if \dauc{} $\ge +0.02$ with a CI excluding 0. Label, split, models and comparisons were frozen before the single test
 run, in which the measures entered as a cumulative ladder. The group comparisons below, each group added to M0 alone,
 were defined after that run and computed once: they are post hoc, and they lead to the same conclusion as the
-pre-registered ladder.
+pre-registered ladder about which groups clear the +0.02 bar.
 
 % ===========================================================================================================
 \section{Results}
@@ -148,8 +148,9 @@ test AUROC by \gtDClassic{} \gtDciClassic{} (Table~\ref{tab:groups}). These meas
 fixed effects they add +0.029 on validation. But it is the signal the art unit and the period already hold: they sort
 applications by technology and time.
 
-\textbf{\sect{102}/\sect{103} measures: H1 not supported.} Generic similarity adds \gtDRfive{} \gtDciRfive{} on test,
-a CI that only just excludes 0 and a gain far below the +0.02 bar. Doctrine-mapped coverage adds \gvDNone{} on
+\textbf{\sect{102}/\sect{103} measures: H1 not supported.} Generic similarity adds \gtDRfive{} \gtDciRfive{} on test in
+the post hoc comparison (uncorrected) and \tDMthreeMtwo{} \tDciMthreeMtwo{} ($p=\tPMthreeMtwo$) in the pre-registered
+ladder: at most a marginal gain, far below the +0.02 bar. Doctrine-mapped coverage adds \gvDNone{} on
 validation but only \gtDNone{} \gtDciNone{} on test, and the two together \gtDRfiveNone{} \gtDciRfiveNone. On training
 data, single-reference coverage
 $A_1$ is associated with \sect{102} (+0.14 per SD, $p=0.048$), but no more than plain maximum similarity (+0.12), and
@@ -194,8 +195,8 @@ their own past work.
 (i) \emph{The target.} Both classes were already rejected: we compare two ways of not being novel, while the measures
 were designed to separate the novel from the ordinary.
 (ii) \emph{Absorption.} Field and period, held by the fixed effects, already carry what the classic measures know.
-(iii) \emph{What we can see.} Only about half of the references examiners cite are in our dated corpus (no granted
-patents before 2004, no non-patent literature), and generic embeddings compare topics, not legal element-by-element
+(iii) \emph{What we can see.} Only about half of the references examiners cite are in our dated corpus (U.S.\ applications
+of 2004--2012 in 15 subclasses: no older patents, no foreign documents, no non-patent literature), and generic embeddings compare topics, not legal element-by-element
 correspondence. A failed H1 may therefore reflect our measure as much as the examiners.
 
 \textbf{Limitations.} Two fields and two filing years. Labels come from automated extraction; we audited 50 office
@@ -227,7 +228,8 @@ Claude (Anthropic) through Claude Code, as coding and writing agents: most of th
 tests and evaluation code; the label audit (AI readers); the decisions at the pre-registration freeze, delegated by one
 team member; and drafting this report from the result files. Verification: 280+ automated tests including leakage tests
 on the real data; re-implementations checked against their sources; tables and numbers generated by scripts from the
-result files; a single guarded test run. Not verified by a human: the label audit and the agent's reading of the
+result files; a single guarded run of the pre-registered test analysis, plus one declared post hoc run (group
+comparisons). Not verified by a human: the label audit and the agent's reading of the
 results, which the team reviewed before submission.
 
 \bibliographystyle{IEEEtran}
