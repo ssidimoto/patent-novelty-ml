@@ -1,0 +1,9 @@
+# Only needed to rebuild the data from the raw sources (README, "Full pipeline"); not for the analyses.
+-r requirements.txt
+# PatEx export from BigQuery (scripts/patex_login.py, scripts/fetch_patex_bq.py)
+google-cloud-bigquery==3.47.1
+google-cloud-bigquery-storage==2.44.0
+pydata-google-auth==1.9.1
+db-dtypes==1.9.0
+# GPU stage on the cluster (scripts/p3_embed.py, p3_retrieve.py, p3_n1.py), Python 3.11, CUDA 12.4 wheels:
+#   torch==2.5.1  sentence-transformers>=3,<4  transformers>=4.44,<4.48

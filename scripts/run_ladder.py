@@ -1,7 +1,7 @@
 """Model ladder on VALIDATION (train -> val). Uses every feature file present in data/processed/.
 
-Writes reports/ladder_val_<target>_<model>.csv, reports/comparisons_val_<target>_<model>.csv and
-reports/figures/reliability_val_<target>_<model>.png. Never reads data/locked/.
+Writes ladder_val_<target>_<model>.csv, comparisons_val_<target>_<model>.csv (+ _by_subclass) and
+figures/{reliability,ladder}_val_<target>_<model>.png into reports/ (or $REPORTS_DIR). Never reads data/locked/.
 Usage: .venv/bin/python scripts/run_ladder.py [--target core|multi] [--model lr|lgbm] [--no-text] [--n-boot 2000]
 """
 from __future__ import annotations
@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 from src.eval.metrics import plot_ladder, plot_reliability  # noqa: E402
 from src.models.frame import load_frame  # noqa: E402
 from src.models.ladder import available_rungs, results_by_subset, run_ladder  # noqa: E402
+from src.paths import reports_dir  # noqa: E402
 
 
 def main():
@@ -30,7 +31,7 @@ def main():
     res = run_ladder(df, df.split == "train", df.split == "val", target=a.target, model=a.model,
                      with_text=not a.no_text, n_boot=a.n_boot)
     tag = f"{a.target}_{a.model}"
-    rep = ROOT / "reports"
+    rep = reports_dir(ROOT)
     (rep / "figures").mkdir(parents=True, exist_ok=True)
     res["metrics"].round(4).to_csv(rep / f"ladder_val_{tag}.csv", index=False)
     res["comparisons"].round(4).to_csv(rep / f"comparisons_val_{tag}.csv", index=False)

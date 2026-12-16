@@ -25,6 +25,7 @@ from sklearn.metrics import roc_auc_score  # noqa: E402
 from src.eval.bootstrap import metric_ci, paired_delta  # noqa: E402
 from src.models.frame import load_frame  # noqa: E402
 from src.models.ladder import FAMILIES, _pipeline, add_fixed_effects, make_target, FE  # noqa: E402
+from src.paths import reports_dir  # noqa: E402
 
 
 def oof(df, num, cat, y, groups, C=1.0, folds=5):
@@ -95,12 +96,12 @@ def main():
     P = ROOT / "data/processed"
     df = load_frame(ROOT)
     g = g3(df)
-    g.round(4).to_csv(ROOT / "reports/g3_gate_train.csv", index=False)
+    g.round(4).to_csv(reports_dir(ROOT) / "g3_gate_train.csv", index=False)
     print("G3 (train, out-of-fold):\n", g.round(4).T.to_string())
     if (P / "parts/focal_emb.npy").exists():
         k = pd.read_parquet(P / "parts/focal_emb.parquet").key.to_numpy()
         res, sc = r6b(df, k, np.load(P / "parts/focal_emb.npy"))
-        res.round(4).to_csv(ROOT / "reports/r6b_val.csv", index=False)
+        res.round(4).to_csv(reports_dir(ROOT) / "r6b_val.csv", index=False)
         sc.to_parquet(P / "parts/r6b_scores.parquet", index=False)
         print("R6-b:\n", res.round(4).T.to_string())
 

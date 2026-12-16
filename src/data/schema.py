@@ -9,6 +9,9 @@ SLICE_REQUIRED = [
 ]
 # Extra columns P1 adds (documented in docs/schemas.md). None of them is outcome-derived.
 SLICE_EXTRA = ["examiner_key", "claim1_cancelled_in_pub", "claims_parse_ok", "pct_371_text", "art_unit_app"]
+# Columns left out of the replication package (scripts/make_replication_data.py): full text that no analysis reads,
+# and the examiner name columns (examiner_key is shipped pseudonymised).
+SLICE_NOT_IN_REPLICATION = ["title", "abstract", "claims_text", "examiner_name", "examiner_id"]
 
 R0_CONTROLS = ["claim1_words", "n_claims", "n_indep_claims", "n_codes", "small_entity", "foreign_priority", "pct_371"]
 

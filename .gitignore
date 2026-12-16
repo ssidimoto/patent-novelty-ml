@@ -1,5 +1,8 @@
-# Data (too large for git; regenerate with scripts/download_hupd.sh, scripts/build_p1.py, scripts/fetch_patex_bq.py)
+# Data: extracted from replication/data.tar.gz by `make data`, or rebuilt from the raw sources (README, "Full pipeline")
 /data/
+
+# Re-runs of the analyses (`make quick`, `make reproduce`, `make reproduce-test`)
+/reproduction/
 
 # Python
 .venv/

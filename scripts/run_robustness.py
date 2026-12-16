@@ -1,7 +1,7 @@
 """Robustness table on train + val (PLAN §5.1): the same rungs under
   temporal split (reference) | random family-grouped split | dropping flagged office actions |
   application-level labels | per subclass (A61B, H04W).
-Writes reports/robustness_val.csv. Never reads data/locked/.
+Writes robustness_val.csv and robustness_comparisons_val.csv into reports/ (or $REPORTS_DIR). Never reads data/locked/.
 """
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ import pandas as pd  # noqa: E402
 from src.models.frame import load_frame  # noqa: E402
 from src.models.ladder import run_ladder  # noqa: E402
 from src.models.robustness import app_level_core, drop_flagged, random_family_split  # noqa: E402
+from src.paths import reports_dir  # noqa: E402
 
 
 def main():
@@ -48,8 +49,8 @@ def main():
         print(m[["variant", "rung", "n", "base_rate", "auroc", "auroc_ci_low", "auroc_ci_high"]].round(3).to_string(index=False), flush=True)
     out = pd.concat(rows, ignore_index=True)
     cols = ["variant", "rung", "n", "base_rate", "auroc", "auroc_ci_low", "auroc_ci_high", "auprc", "auprc_lift", "log_loss", "brier"]
-    out[cols].round(4).to_csv(ROOT / "reports" / "robustness_val.csv", index=False)
-    pd.concat(comps, ignore_index=True).round(4).to_csv(ROOT / "reports" / "robustness_comparisons_val.csv", index=False)
+    out[cols].round(4).to_csv(reports_dir(ROOT) / "robustness_val.csv", index=False)
+    pd.concat(comps, ignore_index=True).round(4).to_csv(reports_dir(ROOT) / "robustness_comparisons_val.csv", index=False)
 
 
 if __name__ == "__main__":

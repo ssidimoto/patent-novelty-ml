@@ -8,7 +8,7 @@ H4  own (exam_maxsim) and placebo (exam_maxsim_placebo) entered jointly, + exam_
 H5  retrieval recall of the examiner's first-CTNF references (top-K), and validation error of the text model
     (R0+FE+R5+N1) by whether any examiner reference was retrieved.
 H6  y102_h2 / y103_h2: validation ΔAUROC and McFadden R² when the N5 examiner/art-unit rates are added to R0+FE.
-Writes reports/hypotheses_*.csv. Never reads data/locked/; never touches test rows.
+Writes hypotheses_*.csv into reports/ (or $REPORTS_DIR). Never reads data/locked/; never touches test rows.
 """
 from __future__ import annotations
 
@@ -26,10 +26,11 @@ from src.eval.bootstrap import paired_delta  # noqa: E402
 from src.eval.inference import clustered_logit, mcfadden_r2  # noqa: E402
 from src.models.frame import load_frame  # noqa: E402
 from src.models.ladder import FAMILIES, _pipeline, add_fixed_effects  # noqa: E402
+from src.paths import reports_dir  # noqa: E402
 
 R0 = FAMILIES["R0"]
 FE = ["ipc_main", "art_unit_fe", "half_year"]
-REP = ROOT / "reports"
+REP = reports_dir(ROOT)
 
 
 def fit_predict(d, num, y, tr, ev, C=1.0):

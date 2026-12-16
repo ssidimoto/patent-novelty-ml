@@ -7,7 +7,8 @@ with the ladder's procedure (src.models.ladder.run_ladder). One run per split:
         saved output of the single pre-registered test run); data/locked/ is NOT read.
 
   .venv/bin/python scripts/posthoc_groups.py --split val|test [--n-boot 2000]
-Writes reports/posthoc_groups/{metrics,comparisons}_<split>.csv. Refuses to overwrite an existing test result.
+Writes posthoc_groups/{metrics,comparisons}_<split>.csv into reports/ (or $REPORTS_DIR). Refuses to overwrite an
+existing test result.
 """
 from __future__ import annotations
 
@@ -22,6 +23,7 @@ import pandas as pd  # noqa: E402
 
 import src.models.ladder as ladder  # noqa: E402
 from src.models.frame import load_frame  # noqa: E402
+from src.paths import reports_dir  # noqa: E402
 
 GROUP_RUNGS = {
     "M0": ["R0"],
@@ -41,10 +43,12 @@ def main():
     ap.add_argument("--split", required=True, choices=["val", "test"])
     ap.add_argument("--n-boot", type=int, default=2000)
     a = ap.parse_args()
-    out = ROOT / "reports" / "posthoc_groups"
+    out = reports_dir(ROOT) / "posthoc_groups"
     out.mkdir(parents=True, exist_ok=True)
-    if a.split == "test" and (out / "comparisons_test.csv").exists():
-        sys.exit("REFUSED: the post hoc test run was already done (reports/posthoc_groups/comparisons_test.csv)")
+    frozen = out.resolve() == (ROOT / "reports" / "posthoc_groups").resolve()
+    if a.split == "test" and frozen and (out / "comparisons_test.csv").exists():
+        sys.exit("REFUSED: the post hoc test run was already done (reports/posthoc_groups/comparisons_test.csv). "
+                 "To re-run it for checking, set REPORTS_DIR (e.g. REPORTS_DIR=reproduction/reports).")
     df = load_frame(ROOT)
     if a.split == "val":
         df = df[df.split.isin(["train", "val"])].reset_index(drop=True)

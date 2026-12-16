@@ -1,5 +1,5 @@
 """Examiner / art-unit variance shares for claim-1 outcomes at the first CTNF (train + val only).
-Writes reports/variance_shares_trainval.csv. H6 (owner P2) can use it; this is P1's "should" item."""
+Writes variance_shares_trainval.csv into reports/ (or $REPORTS_DIR)."""
 from __future__ import annotations
 
 import sys
@@ -12,6 +12,7 @@ import pandas as pd  # noqa: E402
 
 from src.analysis.variance import variance_shares  # noqa: E402
 from src.models.frame import load_frame  # noqa: E402
+from src.paths import reports_dir  # noqa: E402
 
 
 def main():
@@ -26,7 +27,7 @@ def main():
             r = variance_shares(d, y, min_apps=20)
             rows.append({"subset": sub, **r})
             print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in rows[-1].items()}, flush=True)
-    pd.DataFrame(rows).round(4).to_csv(ROOT / "reports" / "variance_shares_trainval.csv", index=False)
+    pd.DataFrame(rows).round(4).to_csv(reports_dir(ROOT) / "variance_shares_trainval.csv", index=False)
 
 
 if __name__ == "__main__":

@@ -8,12 +8,14 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.data.schema import SLICE_REQUIRED, LABELS_REQUIRED, OUTCOME_PREFIXES
+from src.data.schema import SLICE_REQUIRED, SLICE_NOT_IN_REPLICATION, LABELS_REQUIRED, OUTCOME_PREFIXES
 from src.eval.leakage import (check_family_split, check_label_lock, check_no_outcome_columns, check_as_of,
                               check_feature_keys, eval_only_columns)
 
 ROOT = Path(__file__).resolve().parents[1]
 P, E = ROOT / "data" / "processed", ROOT / "data" / "eval_only"
+# the slim replication package (scripts/make_replication_data.py, extracted by `make data`) instead of the full build
+REPLICATION = (ROOT / "data" / "MANIFEST.sha256").exists()
 need = pytest.mark.skipif(not (P / "slice.parquet").exists() or not (P / "labels.parquet").exists(),
                           reason="contract files not built")
 
@@ -30,10 +32,21 @@ def lab():
 
 @need
 def test_slice_contract(sl):
-    assert set(SLICE_REQUIRED) <= set(sl.columns)
+    required = set(SLICE_REQUIRED) - (set(SLICE_NOT_IN_REPLICATION) if REPLICATION else set())
+    assert required <= set(sl.columns)
     assert sl.app_id.is_unique and sl.app_id.str.fullmatch(r"\d{8}").all()
     assert set(sl.split) == {"train", "val", "test"}
     assert not [c for c in sl.columns if c.startswith(OUTCOME_PREFIXES)]
+
+
+@need
+@pytest.mark.skipif(not REPLICATION, reason="full build: no replication package")
+def test_replication_package(sl):
+    """Names are pseudonymised, and the shipped test labels cover test applications only."""
+    assert not set(SLICE_NOT_IN_REPLICATION) & set(sl.columns)
+    assert sl.examiner_key.dropna().str.fullmatch(r"E\d{4,}").all()
+    t = pd.read_parquet(ROOT / "data" / "test_labels" / "labels_test.parquet", columns=["app_id"])
+    assert set(t.app_id) <= set(sl.loc[sl.split == "test", "app_id"])
 
 
 @need

@@ -1,5 +1,6 @@
 """Dress rehearsal of the test run on VALIDATION: the same `evaluate` as src/eval/test_run.py, fit on train and
-scored on val, written to --out (default reports/rehearsal_val/). Never reads data/locked/.
+scored on val, written to --out (default reports/rehearsal_val/, or $REPORTS_DIR/rehearsal_val/). Never reads
+data/locked/.
 
   .venv/bin/python scripts/rehearse_test_run.py [--out DIR] [--n-boot 2000]
 """
@@ -16,11 +17,12 @@ sys.path.insert(0, str(ROOT))
 
 from src.eval.test_run import evaluate  # noqa: E402
 from src.models.frame import load_frame  # noqa: E402
+from src.paths import reports_dir  # noqa: E402
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(ROOT / "reports" / "rehearsal_val"))
+    ap.add_argument("--out", default=str(reports_dir(ROOT) / "rehearsal_val"))
     ap.add_argument("--n-boot", type=int, default=2000)
     a = ap.parse_args()
     t0 = time.time()

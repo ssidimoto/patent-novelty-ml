@@ -1,4 +1,4 @@
-"""Tables, macros and figures for tex/report_short.tex, generated from the result files (no number typed by hand).
+"""Tables, macros and figures for tex/report.tex, generated from the result files (no number typed by hand).
 
   .venv/bin/python scripts/make_short_report.py
 
