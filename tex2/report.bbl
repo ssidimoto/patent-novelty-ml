@@ -121,4 +121,20 @@ J.~Alc{\'a}cer, M.~Gittelman, and B.~Sampat, ``Applicant and examiner citations
 C.~A. Cotropia, M.~A. Lemley, and B.~Sampat, ``Do applicant patent citations
   matter?'' \emph{Research Policy}, vol.~42, no.~4, pp. 844--854, 2013.
 
+\bibitem{knappich2026fine}
+V.~Knappich, A.~H{\"a}tty, S.~Razniewski, and A.~Friedrich, ``Is it novel and
+  why? {F}ine-grained patent novelty prediction based on passage retrieval,''
+  in \emph{Proceedings of the 49th International ACM SIGIR Conference on
+  Research and Development in Information Retrieval (SIGIR)}, 2026,
+  arXiv:2605.02392.
+
+\bibitem{farre2020lottery}
+J.~Farre-Mensa, D.~Hegde, and A.~Ljungqvist, ``What is a patent worth?
+  {E}vidence from the {U.S.} patent ``lottery'','' \emph{Journal of Finance},
+  vol.~75, no.~2, pp. 639--682, 2020.
+
+\bibitem{righi2019specialization}
+C.~Righi and T.~Simcoe, ``Patent examiner specialization,'' \emph{Research
+  Policy}, vol.~48, no.~1, pp. 137--148, 2019.
+
 \end{thebibliography}

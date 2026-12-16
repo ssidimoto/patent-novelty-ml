@@ -1,6 +1,7 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.9)  16 DEC 2026 16:43
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.9)  16 DEC 2026 22:00
 entering extended mode
  restricted \write18 enabled.
+ file:line:error style messages enabled.
  %&-line parsing enabled.
 **report.tex
 (./report.tex
@@ -461,13 +462,13 @@ Package hyperref Info: Link coloring OFF on input line 23.
 \@outlinefile=\write3
 \openout3 = `report.out'.
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 70.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 65.
 
 
 (/usr/local/texlive/2026basic/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 70.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 65.
 
 
 (/usr/local/texlive/2026basic/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -478,27 +479,21 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 
 ]
 (./generated/tab_ladder.tex) [2]
-<figures/groups_delta.png, id=109, 249.3315pt x 184.2885pt>
+<figures/groups_delta.png, id=111, 249.3315pt x 184.2885pt>
 File: figures/groups_delta.png Graphic file (type png)
 <use figures/groups_delta.png>
-Package pdftex.def Info: figures/groups_delta.png  used on input line 174.
+Package pdftex.def Info: figures/groups_delta.png  used on input line 177.
 (pdftex.def)             Requested size: 252.0pt x 186.26207pt.
- (./generated/tab_gates_short.tex)
-(./generated/tab_robust_short.tex) [3 <./figures/groups_delta.png>]
-<figures/examiner_h6.png, id=126, 249.3315pt x 133.6995pt>
+ (./generated/tab_robust_short.tex) [3 <./figures/groups_delta.png>]
+<figures/examiner_h6.png, id=125, 249.3315pt x 133.6995pt>
 File: figures/examiner_h6.png Graphic file (type png)
 <use figures/examiner_h6.png>
-Package pdftex.def Info: figures/examiner_h6.png  used on input line 248.
+Package pdftex.def Info: figures/examiner_h6.png  used on input line 260.
 (pdftex.def)             Requested size: 252.0pt x 135.13129pt.
  [4 <./figures/examiner_h6.png>] (./report.bbl)
-Underfull \hbox (badness 2318) in paragraph at lines 322--325
-[]\T1/ptm/m/it/10 Planning: \T1/ptm/m/n/10 draft-ing the re-search plan, the li
-t-er-a-ture
- []
+Underfull \vbox (badness 1859) has occurred while \output is active []
 
-[5
 
-]
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -510,7 +505,7 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
-[6
+[5
 
 ] (./report.aux)
  ***********
@@ -521,13 +516,13 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 (rerunfilecheck)             Checksum: 68DFCD8218F379A961F78858E566CAB3;1175.
  ) 
 Here is how much of TeX's memory you used:
- 11815 strings out of 469006
- 180929 string characters out of 5454813
- 615278 words of memory out of 5000000
- 40302 multiletter control sequences out of 15000+600000
+ 11812 strings out of 469006
+ 180812 string characters out of 5454813
+ 614096 words of memory out of 5000000
+ 40304 multiletter control sequences out of 15000+600000
  743399 words of font info for 155 fonts, out of 8000000 for 9000
  319 hyphenation exceptions out of 8191
- 75i,11n,79p,541b,444s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,11n,79p,541b,443s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi1
 0.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/cm/c
 mmi7.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/c
@@ -545,10 +540,10 @@ onts/type1/urw/times/utmb8a.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/
 type1/urw/times/utmbi8a.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type
 1/urw/times/utmr8a.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/urw
 /times/utmri8a.pfb>
-Output written on report.pdf (6 pages, 306438 bytes).
+Output written on report.pdf (5 pages, 297679 bytes).
 PDF statistics:
- 246 PDF objects out of 1000 (max. 8388607)
- 200 compressed objects within 2 object streams
- 48 named destinations out of 1000 (max. 500000)
+ 248 PDF objects out of 1000 (max. 8388607)
+ 202 compressed objects within 3 object streams
+ 46 named destinations out of 1000 (max. 500000)
  91 words of extra memory for PDF output out of 10000 (max. 10000000)
 

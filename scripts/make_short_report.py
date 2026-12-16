@@ -50,7 +50,7 @@ LADDER = [
     ("M1", "M1", r"Fleming familiarity of the IPC codes", None),
     ("M2", "M2", r"Atypicality, peculiarity, new words", "M0+classic"),
     ("M3", "M3", r"Similarity of claim~1 to the nearest earlier documents", "M0+R5"),
-    ("M4", "M4", r"Coverage of claim~1's elements by one ($A_1$) or two ($A_2$) earlier documents (new)", "M0+N1"),
+    ("M4", "M4", r"Coverage of claim~1's elements by one ($A_1$) or two ($A_2$) earlier documents, and the distance between the two (new)", "M0+N1"),
     ("M5", "M5", r"Examiner familiarity: similarity of claim~1 to the examiner's own earlier work (new)", "M0+N4"),
     ("M7", "M6", r"Examiner history: past \sect{102} and \sect{103} rates of the examiner and the art unit", "M0+N5"),
 ]
@@ -175,6 +175,8 @@ def extra_macros() -> list[str]:
     add("sGthreeN", thou(g3.n_train))
     add("sGthreeOwnNone", f"{sgn(g3.delta_own_vs_base)} {ci(g3.own_vs_base_ci_low, g3.own_vs_base_ci_high)}")
     add("sGthreeCorr", f"{g3.corr_own_placebo:.2f}")
+    add("sGthreeAUCOwn", f"{g3.auroc_own:.3f}"); add("sGthreeAUCColl", f"{g3.auroc_placebo:.3f}")
+    add("sGthreeOwnColl", f"{sgn(g3.delta_own_vs_placebo)} {ci(g3.ci_low, g3.ci_high)}")
     # H1, descriptive (joint logit on train; prediction on validation)
     h = pd.read_csv(REP / "hypotheses_h1_core_train.csv")
     h = h[h.subclass == "pooled"].set_index("term")
@@ -405,14 +407,12 @@ def style(ax):
 
 
 def fig_groups(comp: dict):
-    labels, y, heads = [], 0.0, []
-    for head, items in GROUPS:
-        heads.append((y, head.replace(r"\sect{102}/\sect{103}", "§102/§103")))
-        y += 0.9
+    labels, y = [], 0.0          # no family headings: the labels name the ladder models
+    for _, items in GROUPS:
         for rung, _, _, flab in items:
             labels.append((rung, flab, y))
             y += 1.0
-        y += 0.3
+        y += 0.5
     fig, ax = plt.subplots(figsize=(3.45, 2.55), dpi=300)
     style(ax)
     ax.axvline(0, color=INK2, lw=0.6, zorder=1)
@@ -424,15 +424,8 @@ def fig_groups(comp: dict):
             ax.plot([r.ci_low, r.ci_high], [yy + off] * 2, color=edge, lw=1.0, solid_capstyle="round", zorder=2)
             ax.plot(r.delta, yy + off, "o", ms=3.6, mfc=face, mec=edge, mew=0.9, zorder=3,
                     label=name if rung == labels[0][0] else None)
-    ticks = sorted([(yy, f, False) for _, f, yy in labels] + [(yy, h, True) for yy, h in heads])
-    ax.set_yticks([t[0] for t in ticks], [t[1] for t in ticks], fontsize=6.5)
-    for lab, (_, _, bold) in zip(ax.get_yticklabels(), ticks):
-        if bold:
-            lab.set_fontweight("bold")
-    for tick, (_, _, bold) in zip(ax.yaxis.get_major_ticks(), ticks):
-        if bold:
-            tick.tick1line.set_visible(False)
-    ax.set_ylim(y - 0.1, -1.0)
+    ax.set_yticks([yy for _, _, yy in labels], [f for _, f, _ in labels], fontsize=6.5)
+    ax.set_ylim(y - 0.4, -1.0)
     ax.set_xlim(-0.017, 0.085)
     ax.set_xlabel("Gain in AUROC over M0 (95% CI)", fontsize=7, color=INK)
     ax.tick_params(axis="x", labelsize=6.5)
