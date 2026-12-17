@@ -1,24 +1,31 @@
+
 # Report (LaTeX)
 
-Two-column IEEE conference format. The main text is limited to 4 pages. The references start on a new page and are
-followed by the appendix (ethical risk assessment, use of AI); neither counts toward the limit.
+Format: two-column IEEE conference. The main text is at most 4 pages; acknowledgements,
+references and the appendix may go on extra pages.
 
 ## Build
 
-- **Locally:** run `make` in this folder, or `make report` from the repository root. It needs a LaTeX distribution,
-  and uses `latexmk` when installed, otherwise `pdflatex` and `bibtex`.
-- **On Overleaf:** upload this folder and compile `report.tex`.
+Needs a LaTeX distribution, e.g. BasicTeX (`brew install --cask basictex`) or MacTeX
+(`brew install --cask mactex-no-gui`). `make` uses `latexmk` when it is installed, and otherwise
+runs `pdflatex` and `bibtex` directly (BasicTeX has no `latexmk`; add it with `sudo tlmgr install latexmk`).
+
+```bash
+make         # builds report.pdf
+make clean   # removes build files and report.pdf
+```
+
+On Overleaf: upload this folder and compile `report.tex`.
 
 ## Files
 
-| File / folder                  | Content                                                                                       |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `report.tex`                   | the report                                                                                    |
-| `references.bib`               | bibliography                                                                                  |
-| `generated/`                   | tables and number macros written by `scripts/make_report_tables.py` and `scripts/make_short_report.py` from `reports/`; do not edit by hand |
-| `figures/`                     | the two figures, written by `scripts/make_short_report.py`                                    |
-| `IEEEtran.cls`, `IEEEtran.bst` | IEEE class and bibliography style (from CTAN), so the build does not depend on the installed distribution |
-| `Makefile`                     | build with `latexmk`, or with `pdflatex` + `bibtex`                                           |
+| File                             | Content                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------- |
+| `report.tex`                     | The report                                                                                  |
+| `references.bib`                 | Bibliography, cited with `\cite{key}`                                                       |
+| `generated/`                     | Number macros (`numbers.tex`, `short_numbers.tex`, `r6b.tex`) and the two tables (`tab_ladder.tex`, `tab_robust.tex`), written by `make tables` |
+| `figures/`                       | The two figures, written by `make tables`                                                   |
+| `IEEEtran.cls`, `IEEEtran.bst`   | IEEE class and bibliography style (from CTAN), so the build does not rely on the installed TeX distribution |
+| `Makefile`                       | Build with `latexmk`, or `pdflatex` and `bibtex` when `latexmk` is missing                   |
 
-To regenerate `generated/` and `figures/` from the result files, run `make tables` from the repository root. Then
-`git status tex/` should show no change.
+Do not edit `generated/` or `figures/` by hand: run `make tables` from the repository root.

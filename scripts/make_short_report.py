@@ -1,11 +1,11 @@
 """Tables, macros and figures for tex/report.tex, generated from the result files (no number typed by hand).
 
-  .venv/bin/python scripts/make_short_report.py [--tex-dir tex2]
+  .venv/bin/python scripts/make_short_report.py [--tex-dir tex]
 
 Reads reports/test_run/ (the planned test run), reports/posthoc_groups/ (post hoc group comparisons, val and test),
 reports/g2_gate_subsets.csv, reports/g3_gate_train.csv, reports/variance_shares_trainval.csv,
 reports/rehearsal_val/h6_*.csv and reports/test_run/h6_*.csv. Writes
-<tex-dir>/generated/{short_numbers,tab_ladder,tab_groups,tab_gates_short,tab_robust_short}.tex and
+<tex-dir>/generated/{short_numbers,tab_ladder,tab_robust}.tex and
 <tex-dir>/figures/{groups_delta,examiner_h6}.png (default tex-dir: tex).
 
 The report numbers its ladder M0-M6. The repository codes differ in one place: the report's M6 (examiner history)
@@ -28,7 +28,7 @@ GEN = ROOT / "tex" / "generated"
 FIG = ROOT / "tex" / "figures"
 PH = REP / "posthoc_groups"
 
-# comparison id in posthoc_groups/comparisons_*.csv -> (macro stem, table label, figure label).
+# comparison id in posthoc_groups/comparisons_*.csv -> (macro stem, label, figure label).
 # Labels name each group by the report's ladder model that adds it (code groups: classic = R1-R3, R5, N1, N4, N5).
 GROUPS = [
     ("Classic novelty", [("M0+classic", "Classic", "M1--M2: classic measures", "M1–M2: classic")]),
@@ -291,71 +291,6 @@ def tab_ladder(comp: dict):
     write("tab_ladder.tex", "\n".join(body))
 
 
-def tab_groups(comp: dict, metr: dict):
-    rows = [r"\multicolumn{3}{@{}l}{\emph{Baseline}} \\",
-            f"\\quad AUROC & {metr['val'].loc['M0', 'auroc']:.3f} & "
-            f"{metr['test'].loc['M0', 'auroc']:.3f} \\\\"]
-    for head, items in GROUPS:
-        rows.append(r"\addlinespace[2pt]")
-        rows.append(rf"\multicolumn{{3}}{{@{{}}l}}{{\emph{{{head}}}}} \\")
-        for rung, _, lab, _ in items:
-            rows.append(rf"\quad {lab} & {cell(comp['val'].loc[rung])} & {cell(comp['test'].loc[rung])} \\")
-    nv, nt = int(metr["val"].loc["M0", "n"]), int(metr["test"].loc["M0", "n"])
-    body = [
-        r"\begin{table}[t]",
-        r"\centering",
-        r"\caption{Gain in AUROC when each group of measures is added to the baseline alone, with 95\% "
-        r"examiner-clustered CI (post hoc, uncorrected for the seven comparisons). Bold: CI above 0 and gain $\ge +0.02$; $^{\dagger}$: CI excludes 0, "
-        rf"gain below $+0.02$. Validation n = {thou(nv)}, test n = {thou(nt)}.}}",
-        r"\label{tab:groups}",
-        r"\scriptsize",
-        r"\setlength{\tabcolsep}{3pt}",
-        r"\begin{tabular}{@{}lcc@{}}",
-        r"\toprule",
-        r"Added to the baseline & Validation & Test \\",
-        r"\midrule",
-        *rows,
-        r"\bottomrule",
-        r"\end{tabular}",
-        r"\end{table}",
-    ]
-    write("tab_groups.tex", "\n".join(body))
-
-
-def tab_gates():
-    g2 = pd.read_csv(REP / "g2_gate_subsets.csv").set_index("subset")
-    a, f = g2.loc["all forced refs (PLAN definition)"], g2.loc["ref already in top 50 (fair)"]
-    g3 = pd.read_csv(REP / "g3_gate_train.csv").iloc[0]
-    n = thou
-    rows = [
-        rf"Coverage (M4) & top-20\% share, coverage vs cosine: all forced references (n = {n(a.n_apps)}) & {100 * a.top20_share_cov:.0f}\% vs {100 * a.top20_share_cos:.0f}\% \\",
-        rf" & same, reference among the 50 retrieved (n = {n(f.n_apps)}) & {100 * f.top20_share_cov:.0f}\% vs {100 * f.top20_share_cos:.0f}\%: \textbf{{NO-GO}} \\",
-        r"\addlinespace[2pt]",
-        rf"Familiarity (M5) & AUROC, own examiner vs colleague (n = {n(g3.n_train)}) & {g3.auroc_own:.3f} vs {g3.auroc_placebo:.3f}: \textbf{{NO-GO}} \\",
-        rf" & \dauc{{}} own $-$ colleague & {sgn(g3.delta_own_vs_placebo)} {ci(g3.ci_low, g3.ci_high)} \\",
-    ]
-    body = [
-        r"\begin{table}[t]",
-        r"\centering",
-        r"\caption{Validity checks of the two new measures, on training data. Coverage (M4): share of the examiner's own "
-        r"\sect{102} reference ranked in the top 20\% of candidates, by element coverage vs by whole-document cosine. "
-        r"Examiner familiarity (M5): own-examiner familiarity vs the same measure on a size-matched colleague in the "
-        r"same art unit.}",
-        r"\label{tab:gates}",
-        r"\scriptsize",
-        r"\setlength{\tabcolsep}{3pt}",
-        r"\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{2.6cm}@{}}",
-        r"\toprule",
-        r"Measure & Check (train) & Result \\",
-        r"\midrule",
-        *rows,
-        r"\bottomrule",
-        r"\end{tabular}",
-        r"\end{table}",
-    ]
-    write("tab_gates_short.tex", "\n".join(body))
-
-
 def tab_robust():
     t = pd.read_csv(REP / "test_run" / "comparisons_test.csv")
     t = t[t.target == "core"]
@@ -394,7 +329,7 @@ def tab_robust():
         r"\end{tabular}",
         r"\end{table}",
     ]
-    write("tab_robust_short.tex", "\n".join(body))
+    write("tab_robust.tex", "\n".join(body))
 
 
 def style(ax):
@@ -487,7 +422,7 @@ def fig_examiner():
 def main():
     global GEN, FIG
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tex-dir", default="tex", help="report folder to write into (tex or tex2)")
+    ap.add_argument("--tex-dir", default="tex", help="report folder to write into")
     a = ap.parse_args()
     GEN, FIG = ROOT / a.tex_dir / "generated", ROOT / a.tex_dir / "figures"
     metr, comp = {}, {}
@@ -495,8 +430,6 @@ def main():
         metr[split], comp[split] = load(split)
     macros(comp, metr)
     tab_ladder(comp)
-    tab_groups(comp, metr)
-    tab_gates()
     tab_robust()
     fig_groups(comp)
     fig_examiner()

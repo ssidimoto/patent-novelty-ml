@@ -165,7 +165,8 @@ scripts turn the result files into LaTeX:
 
 - `scripts/make_report_tables.py` writes `tex/generated/numbers.tex` (ladder macros from `rehearsal_val/` and
   `test_run/`) and `r6b.tex`.
-- `scripts/make_short_report.py` writes the tables, the two figures and `short_numbers.tex`.
+- `scripts/make_short_report.py` writes `short_numbers.tex`, the two tables (`tab_ladder.tex`, `tab_robust.tex`)
+  and the two figures.
 
 | In the report                                    | Result file(s) in `reports/`                                                  | Produced by |
 | ------------------------------------------------ | ----------------------------------------------------------------------------- | ----------- |
