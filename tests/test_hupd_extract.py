@@ -1,6 +1,7 @@
 """Streaming extraction of selected HUPD JSON files from a year archive (tar.gz)."""
 import io
 import json
+import shutil
 import tarfile
 
 import pandas as pd
@@ -34,7 +35,11 @@ def _doc(app, **kw):
     return d
 
 
-@pytest.mark.parametrize("use_pigz", [False, True])
+@pytest.mark.parametrize("use_pigz", [
+    False,
+    pytest.param(True, marks=pytest.mark.skipif(shutil.which("pigz") is None,
+                                                reason="pigz not installed (used only on the cluster)")),
+])
 def test_extract_selected_only(tmp_path, use_pigz):
     tar = tmp_path / "2011.tar.gz"
     _make_tar(tar, [_doc("13000001"), _doc("13000002"), _doc("13000003")],
