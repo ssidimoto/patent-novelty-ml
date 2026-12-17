@@ -122,7 +122,15 @@ def extra_macros() -> list[str]:
     ntr = int(y.loc["core contrast: §102 or §103 only (train + val only)", "n_train"])
     nva = int(y.loc["core contrast: §102 or §103 only (train + val only)", "n_val"])
     add("sNtrainLab", thou(ntr))
-    add("sNcore", thou(ntr + nva + int(tm.loc["M0", "n"])))
+    nte = int(tm.loc["M0", "n"])
+    add("sNcore", thou(ntr + nva + nte))
+    # train / validation / test shares of the sample, in whole percent summing to 100 (largest remainder)
+    raw = [100 * n / (ntr + nva + nte) for n in (ntr, nva, nte)]
+    pct = [int(r) for r in raw]
+    for i in sorted(range(3), key=lambda i: raw[i] - pct[i], reverse=True)[:100 - sum(pct)]:
+        pct[i] += 1
+    for k, v in zip(("sShareTrain", "sShareVal", "sShareTest"), pct):
+        add(k, v)
     # field-selection rule
     ph = pd.read_csv(REP / "data_checks" / "phase0_criteria.csv").set_index("ipc_main")
     for sub, stem in [("A61B", "Asixone"), ("H04W", "Hzerofour")]:
