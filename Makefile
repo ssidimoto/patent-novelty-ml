@@ -11,7 +11,7 @@ FULL_OUT  ?= reproduction/results
 QUICK_OUT ?= reproduction/quick
 TABLE1_OUT ?= reproduction/table1
 
-.PHONY: help setup data test table1 quick reproduce reproduce-test check tables report analyses \
+.PHONY: help setup data test table1 quick reproduce reproduce-test notebook check tables report analyses \
         rehearsal posthoc-val posthoc-test lgbm robustness variance hypotheses g3 g2
 
 help:  ## list the targets
@@ -45,6 +45,11 @@ reproduce:  ## every analysis with the committed number of draws; compares every
 reproduce-test:  ## re-execute the pre-registered test run into reproduction/results/test_preregistered and check it (about 1 h)
 	RESULTS_DIR=$(FULL_OUT) $(PY) scripts/reproduction/reproduce_test.py --n-boot 2000
 	$(PY) scripts/reproduction/check_reproduction.py --reproduced $(FULL_OUT) --only test_preregistered/
+
+notebook:  ## install Jupyter and run notebooks/check_test_results.ipynb (test-set numbers, step by step) into reproduction/notebook (about 10 min)
+	$(PY) -m pip install -q -r requirements-notebook.txt
+	$(VENV)/bin/jupyter nbconvert --to notebook --execute notebooks/check_test_results.ipynb \
+		--output-dir reproduction/notebook --ExecutePreprocessor.timeout=-1
 
 check:  ## compare reproduction/results with results (after `make reproduce` and/or `make reproduce-test`)
 	$(PY) scripts/reproduction/check_reproduction.py --reproduced $(FULL_OUT)

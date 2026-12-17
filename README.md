@@ -68,6 +68,10 @@ make table1    # re-runs the group comparisons of Fig. 1 (validation and test, 2
 `make table1` ends with a table that marks every result file PASS or FAIL against the committed one (see
 [below](#what-the-check-compares)). To check everything else:
 
+- `make notebook` (about 10 min) runs [`notebooks/check_test_results.ipynb`](notebooks/check_test_results.ipynb)
+  into `reproduction/notebook/`. Step by step, it retrains the models of the report on train + validation, scores
+  the test set, and checks every test-set number of the report against `results/` and against the text of the
+  report. The committed copy shows its outputs, so it can also be read without running it.
 - `make -j4 quick` (about 40 min) re-runs every analysis with 200 bootstrap draws and compares the point estimates.
 - `make -j4 reproduce` (about 1 h) re-runs them with the committed numbers of draws and compares everything,
   confidence intervals included.
@@ -117,6 +121,7 @@ We checked that both re-runs below reproduce the committed numbers on this packa
 | `make -j4 quick`      | every analysis below with 200 bootstrap draws, then `check_reproduction.py --quick` (point estimates only)       | about 40 min     |
 | `make -j4 reproduce`  | every analysis below with the committed numbers of draws, then `check_reproduction.py` (everything)            | about 1 h        |
 | `make reproduce-test` | the pre-registered test run, re-executed into `reproduction/results/test_preregistered/`, then the check of its 9 files (see [Pre-registration](#pre-registration-test-set-and-post-hoc-analyses)) | about 1 h |
+| `make notebook`       | `notebooks/check_test_results.ipynb`: retrains the models, scores the test set and checks every test-set number of the report against `results/` and the report's text, step by step (into `reproduction/notebook/`) | about 10 min     |
 | `make check`          | `check_reproduction.py` on `reproduction/results/` (after `reproduce` and/or `reproduce-test`)                 | seconds          |
 | `make tables`         | regenerates `report/generated/` and `report/figures/` from `results/`; afterwards `git status report/` should show no change | seconds     |
 | `make report`         | builds `report/report.pdf` (needs LaTeX; or upload `report/` to Overleaf and compile `report.tex`)                    | seconds          |
@@ -191,9 +196,11 @@ In the table, `test/` stands for `test_preregistered/used_in_report/`.
 ├── README.md                 this file
 ├── PREREGISTRATION.md        frozen analysis plan (its SHA-256 is recorded in results/test_preregistered/run_info.json)
 ├── DECISIONS.md              dated log of every design decision, gate outcome and post hoc analysis
-├── Makefile                  setup, data, test, table1, quick, reproduce, reproduce-test, check, tables, report
+├── Makefile                  setup, data, test, table1, quick, reproduce, reproduce-test, notebook, check, tables, report
 ├── requirements.txt          pinned packages for the analyses and tests (Python 3.11)
 ├── requirements-rebuild.txt  extra packages to rebuild the data from raw (BigQuery; GPU stage)
+├── requirements-notebook.txt Jupyter, for `make notebook`
+├── notebooks/                check_test_results.ipynb: the test-set numbers of the report, recomputed step by step
 ├── replication/data.tar.gz   replication package (17 MB), extracted by `make data`
 ├── src/                      library code (tested)
 │   ├── data/                 population, claim parser, labels, families and temporal split, Phase-0, audit sheet
@@ -318,7 +325,7 @@ package.
   git diff -M 2798e58 HEAD -- src/eval/test_run.py src/models scripts/run_test.py scripts/p2_run_h2.py \
       scripts/analysis/run_test.py scripts/analysis/h2_tan.py
   ```
-- **Left out of the repository.** Exploratory work that the report does not use was removed: notebooks, literature
+- **Left out of the repository.** Exploratory work that the report does not use was removed: exploratory notebooks, literature
   notes, the long draft of the report, the exploratory first-action target (gate G1 = NO-GO). It remains in the git
   history up to commit `abbfebd`. The planning documents (research plan, team work plan, file schemas, audit
   protocol) remain in the history up to commit `27b3fc8`.

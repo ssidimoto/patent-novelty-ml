@@ -1,0 +1,5 @@
+# Jupyter, only to run notebooks/check_test_results.ipynb (`make notebook` installs it into .venv).
+# The analyses and tests do not need it.
+notebook==7.7.0
+nbconvert==7.18.0
+ipykernel==7.4.0
