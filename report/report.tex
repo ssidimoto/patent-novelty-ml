@@ -50,7 +50,7 @@ examiner's past rejection rates help (\tDMsevenMfive{} AUROC), more for obviousn
 A patent examiner can reject a claim on prior art in two ways. Under 35 U.S.C.\ \sect{102}, the claim is
 \emph{anticipated}: one earlier reference discloses every one of its elements~\cite{mpep2131}. Under \sect{103}, it is
 \emph{obvious}: a skilled person would have combined known elements in the same way~\cite{ksr2007}.
-Both are written, expert judgments of novelty.
+Both are written expert judgments of novelty.
 
 Novelty measures were mostly built to predict impact, such as citations or
 awards~\cite{fleming2001recombinant,uzzi2013atypical,arts2021nlp}, and they predict examination outcomes only weakly:
@@ -214,8 +214,7 @@ not once its placebo is subtracted (\sHoneMultiNet, $p=\sHoneMultiNetP$): the as
 a maximum over pairs. Coverage by one document does not single out \sect{102}, and coverage by two does not single
 out \sect{103}.
 
-Does coverage capture what it was built for? It is meant to find the document that anticipates the claim, so we
-checked this on training data. For the \sGtwoN{} claims rejected under \sect{102} whose
+We checked on training data whether coverage finds the document that anticipates the claim. For the \sGtwoN{} claims rejected under \sect{102} whose
 cited reference is in our corpus, we added that reference to the candidates; it should rank in the top 20\% by
 coverage, and higher than by whole-document similarity. Coverage puts it in the top 20\% for only \sGtwoCovAll\% of
 claims. Similarity does so for \sGtwoCosAll\%, but only because a reference that retrieval missed ranks last by
@@ -227,7 +226,7 @@ its null result says little about how examiners apply the two doctrines.
 \textbf{M5: examiner familiarity.} M5 adds \tDMfiveMfour{} \xtDciMfiveMfour{} over M4, and examiner familiarity adds
 \gtDNfour{} to M0 alone. The measure fails its check too. If it captured what this examiner knows, it should predict
 better when computed on the examiner's own past work than on a colleague's from the same art unit, subsampled to the
-same size. Out of fold on \sGthreeN{} training applications it does not (AUROC \sGthreeAUCOwn{} vs \sGthreeAUCColl,
+same size. Out-of-fold on \sGthreeN{} training applications it does not (AUROC \sGthreeAUCOwn{} vs \sGthreeAUCColl,
 difference \sGthreeOwnColl), and the two versions correlate at \sGthreeCorr: the measure captures the field of the art
 unit, not the examiner. Its null result cannot tell whether novelty relative to the examiner matters.
 
@@ -237,7 +236,7 @@ gain of M6 over M5 holds in every test subset defined before the run, by field, 
 rejections on claim~1 and without office actions flagged for extraction problems, as well as under a random
 family-grouped split on validation (Table~\ref{tab:robust}). M6 reaches AUROC \tAUCMseven{} \tAUCciMseven, and its
 probabilities are better too: from M0 to M6 the Brier score falls from \sBrierMzero{} to \sBrierMseven{} and the
-log-loss from \sLoglossMzero{} to \sLoglossMseven. Exploratorily, the examiner history also helps to predict whether a
+log-loss from \sLoglossMzero{} to \sLoglossMseven. In an exploratory analysis, the examiner history also helps to predict whether a
 \sect{103}-only rejection combines several references (test n = \sMultiN, base rate \tMultiBase\%): M6 adds
 \sMultiNfive{} over M5.
 
@@ -289,7 +288,7 @@ compare topics, not elements: on European records, a language model finds a clai
 embeddings (F1 59.7 against 13.5~\cite{knappich2026fine}). Both new measures failed their checks, so their null results
 say more about the measures than about examiners.
 
-\textbf{Generalization.} Within our data, the examiner effect holds in both fields and both test quarters
+\textbf{Generalisation.} Within our data, the examiner effect holds in both fields and both test quarters
 (Table~\ref{tab:robust}), though its size depends on the field (Fig.~\ref{fig:examiner}b). Beyond our data, we expect
 two things that we did not test: that the examiner effect persists, since examiners differ across the whole
 office~\cite{lemley2012examiner,farre2020lottery}, and that the novelty measures could do better in other fields,
@@ -308,8 +307,8 @@ so all results are predictive, not causal.
 
 Classic novelty measures, similarity to prior art, element coverage and examiner familiarity (M1--M5) do not
 predict whether a rejected claim is anticipated or obvious beyond where and when it is examined (M0). The examiner's history
-does, more for obviousness than for anticipation. Better prior art and element
-matching by language models or trained on examiner citations are the next steps; the same design applies to the novelty judgments of peer
+does, more for obviousness than for anticipation. Better prior art, and element
+matching by language models or by models trained on examiner citations, are the next steps; the same design applies to the novelty judgments of peer
 review, with the reviewer in place of the examiner.
 
 \clearpage
