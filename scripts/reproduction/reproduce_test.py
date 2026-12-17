@@ -3,7 +3,7 @@
   RESULTS_DIR=reproduction/results python scripts/reproduction/reproduce_test.py [--n-boot 2000]
 
 The numbers in the report come from the single pre-registered run of 2026-12-15 (scripts/analysis/run_test.py), frozen in
-results/test_preregistered/ (its run_info.json records the SHA-256 of PREREGISTRATION.md). This script runs the same code,
+results/test_preregistered/. This script runs the same code,
 src/eval/test_run.py::evaluate, with the same settings (fit on train + validation, scored on test, 2,000
 examiner-clustered bootstrap draws, 5 CV folds), and writes to $RESULTS_DIR/test_preregistered/ (sorted like the committed run) so that
 scripts/reproduction/check_reproduction.py can compare the two. It refuses to write into results/test_preregistered/ and never changes a
@@ -15,7 +15,6 @@ data/locked/labels_test.parquet in the authors' build).
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 import time
@@ -49,9 +48,8 @@ def main():
     test = (df["split"] == "test").to_numpy()
     info = evaluate(df, train, test, out, "test", n_boot=a.n_boot, root=ROOT)
     split_test_run(out)
-    sha = hashlib.sha256((ROOT / "PREREGISTRATION.md").read_bytes()).hexdigest()
     info = {"reproduction_of": "results/test_preregistered (pre-registered run of 2026-12-15)",
-            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"), "preregistration_sha256": sha,
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "n_test_labelled": info.pop("n_eval_labelled"), **info, "seconds": round(time.time() - t0)}
     (out / "run_info.json").write_text(json.dumps(info, indent=2, default=str))
     print(json.dumps(info, indent=2, default=str))

@@ -1,4 +1,5 @@
 """THE test-set run. Run once, with the whole team, after PREREGISTRATION.md says "Status: FROZEN".
+It ran on 2026-12-15; the frozen plan is in commit d5f6bd2 (the file was removed from the repository afterwards).
 
   .venv/bin/python scripts/analysis/run_test.py --confirm I-HAVE-PREREGISTERED-AND-RUN-THE-TEST-SET-ONCE
 

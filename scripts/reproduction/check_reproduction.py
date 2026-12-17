@@ -6,14 +6,12 @@ Every committed result file that the replication package can regenerate is compa
 matched on the text columns (model, comparison, subset, ...), numbers must agree within --atol. With --quick (a
 re-run with fewer bootstrap draws) the bootstrap columns (confidence intervals, p-values, draw counts) are skipped
 and only point estimates are compared. Files of the test-set reproduction are checked when
-<reproduced>/test_preregistered/ exists. --only restricts the check to files whose path starts with one of the prefixes. Also checked: no error recorded in the re-runs' run_info.json, and the SHA-256 of
-PREREGISTRATION.md equals the one recorded by the pre-registered test run.
+<reproduced>/test_preregistered/ exists. --only restricts the check to files whose path starts with one of the prefixes. Also checked: no error recorded in the re-runs' run_info.json.
 Exit code 1 if anything fails.
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import sys
@@ -47,7 +45,7 @@ TEST_FILES = {f"{TEST_RUN}/{sub}/{f}": "scripts/reproduction/reproduce_test.py"
 NOT_REPRODUCIBLE = {
     "data_checks/label_yield.csv": "needs the raw HUPD / Lu et al. / PatEx files (scripts/build_data/build_slice_labels.py)",
     "data_checks/phase0_criteria.csv": "needs the raw files (scripts/build_data/build_data_checks.py)",
-    "data_checks/audit_claude.csv": "label audit: office actions read in the USPTO file wrappers (DECISIONS.md)",
+    "data_checks/audit_claude.csv": "label audit: office actions read in the USPTO file wrappers (docs/DECISIONS.md)",
     "robustness/r6b_val.csv": "needs the PaECTER claim-1 embeddings from the GPU stage (scripts/analysis/g3_r6b.py)",
     "gates/g2_ranks_train.parquet": "GPU stage output (scripts/gpu/n1_coverage.py); input of gates/g2_gate_subsets.csv",
 }
@@ -115,11 +113,6 @@ def main():
             err = json.loads(p.read_text()).get("errors", {})
             rows.append(("PASS" if not err else "FAIL", f"{d}/run_info.json", f"errors: {sorted(err) or 'none'}"))
             fails += bool(err)
-    sha = hashlib.sha256((ROOT / "PREREGISTRATION.md").read_bytes()).hexdigest()
-    frozen = json.loads((com / TEST_RUN / "run_info.json").read_text())["preregistration_sha256"]
-    rows.append(("PASS" if sha == frozen else "FAIL", "PREREGISTRATION.md",
-                 "SHA-256 equals the one recorded by the test run" if sha == frozen else "changed since the test run"))
-    fails += sha != frozen
     w = max(len(r[1]) for r in rows)
     print(f"Committed: {com}\nRe-run:    {rep}\nMode:      {'quick (point estimates)' if a.quick else 'full'}, "
           f"atol {a.atol}\n")

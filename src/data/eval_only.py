@@ -3,7 +3,7 @@
 oa_rows   : every office action (CTNF/CTFR) of a slice application x its rejection rows (long format)
 citations : every Lu citation row of a slice application, with normalised cited-document IDs
 
-Test-split rows are returned apart by `split_lock` and written to data/locked/ (DECISIONS.md):
+Test-split rows are returned apart by `split_lock` and written to data/locked/ (docs/DECISIONS.md):
 the cited art and the rejection flags of a test application are as much its label as y_core is.
 """
 from __future__ import annotations

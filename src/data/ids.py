@@ -102,7 +102,7 @@ def normalize_examiner_name(x) -> str | None:
 
 
 def examiner_key(full_name, examiner_id=None) -> str | None:
-    """The examiner identifier used across the project (DECISIONS.md, 2026-12-06).
+    """The examiner identifier used across the project (docs/DECISIONS.md, 2026-12-06).
 
     Name first: HUPD metadata carries `examiner_full_name` for every application, so P2 can
     key the examiner history of non-slice applications the same way. `examiner_id` exists only

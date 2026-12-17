@@ -5,7 +5,7 @@ whose examiner of record is an examiner of the slice. The examiner of record com
 (`examiner_full_name`, normalised with `src.data.ids.examiner_key`, the slice's own key), so the history covers
 applications filed 2004-2018 only (HUPD); earlier filings with a CTNF in 2008+ are missing (logged).
 
-Test lock (DECISIONS 2026-12-07): rows of test-split slice applications are returned apart, for data/locked/.
+Test lock (docs/DECISIONS.md, 2026-12-07): rows of test-split slice applications are returned apart, for data/locked/.
 Features are computed from the unlocked history only, so a test application's outcome never feeds a feature.
 
 N5 (leave-one-out, time-respecting): for a focal application with first CTNF at t, the examiner's (art unit's)
