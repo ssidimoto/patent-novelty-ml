@@ -1,4 +1,4 @@
-"""POST HOC group comparisons relative to M0 (docs/DECISIONS.md, 2026-12-16, declared before running).
+"""POST HOC group comparisons relative to M0 (declared on 2026-12-16 in commit 3b71e32, before running).
 
 Each group of measures is added to the baseline M0 alone (not cumulatively) and compared with M0, on the core target,
 with the ladder's procedure (src.models.ladder.run_ladder). One run per split:

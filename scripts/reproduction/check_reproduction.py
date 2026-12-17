@@ -45,7 +45,7 @@ TEST_FILES = {f"{TEST_RUN}/{sub}/{f}": "scripts/reproduction/reproduce_test.py"
 NOT_REPRODUCIBLE = {
     "data_checks/label_yield.csv": "needs the raw HUPD / Lu et al. / PatEx files (scripts/build_data/build_slice_labels.py)",
     "data_checks/phase0_criteria.csv": "needs the raw files (scripts/build_data/build_data_checks.py)",
-    "data_checks/audit_claude.csv": "label audit: office actions read in the USPTO file wrappers (docs/DECISIONS.md)",
+    "data_checks/audit_claude.csv": "label audit: office actions read in the USPTO file wrappers (data section of the report)",
     "robustness/r6b_val.csv": "needs the PaECTER claim-1 embeddings from the GPU stage (scripts/analysis/g3_r6b.py)",
     "gates/g2_ranks_train.parquet": "GPU stage output (scripts/gpu/n1_coverage.py); input of gates/g2_gate_subsets.csv",
 }

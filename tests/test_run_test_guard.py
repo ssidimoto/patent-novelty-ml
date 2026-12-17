@@ -120,7 +120,7 @@ def test_frame_never_reads_locked(tmp_path, monkeypatch):
 
 
 def test_g1_target_is_not_in_the_test_run(tmp_path):
-    """Gate G1 = NO-GO (docs/DECISIONS.md, 2026-12-08): faom_art is not pre-registered, even when the labels carry it."""
+    """Gate G1 = NO-GO: faom_art is not pre-registered, even when the labels carry it."""
     _project(tmp_path, with_g1=True); _prereg(tmp_path)
     out = run_test_once(tmp_path, CONFIRM_PHRASE, n_boot=20, cv_folds=2)
     m = pd.read_csv(out / "metrics_test.csv")

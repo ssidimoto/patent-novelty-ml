@@ -54,7 +54,6 @@ More details:
 - [`docs/reproduction.md`](docs/reproduction.md): the package contents, every make target, what the checks compare,
   the result file behind each number of the report, and the test run.
 - [`docs/pipeline.md`](docs/pipeline.md): building the data from the raw sources (61 GB, GPU).
-- [`docs/DECISIONS.md`](docs/DECISIONS.md): the dated log of every design decision.
 
 ## Hardware
 
@@ -67,15 +66,12 @@ More details:
 
 ## The test set
 
-- Every modelling choice was made on train and validation; each is dated in `docs/DECISIONS.md`.
+- Every modelling choice was made on train and validation.
 - The analysis plan (models, the four primary comparisons, the +0.02 bar, subsets) was frozen before the test run in
   `PREREGISTRATION.md`, commit `d5f6bd2`. The test run recorded its SHA-256 in
-  `results/test_preregistered/run_info.json`, and `git show d5f6bd2:PREREGISTRATION.md | shasum -a 256` gives the
-  same value.
-- The test run (`scripts/analysis/run_test.py`, the only code that read the test labels) ran once, on 2026-12-15. Its
-  outputs are in `results/test_preregistered/`.
-- The comparisons of each group of measures with M0 alone (Fig. 1) were added afterwards. They were declared before
-  they were run, and the report labels them post hoc.
+  `results/test_preregistered/run_info.json`, and `git show d5f6bd2:PREREGISTRATION.md | shasum -a 256` gives the same value.
+- The test run (`scripts/analysis/run_test.py`, the only code that read the test labels) ran once, on 2026-12-15. Its outputs are in `results/test_preregistered/`.
+- The comparisons of each group of measures with M0 alone (Fig. 1) were added afterwards. They were declared before they were run, and the report labels them post hoc.
 
 ## Repository
 
@@ -87,7 +83,7 @@ More details:
 ├── scripts/       entry points, one folder per stage (build_data, features, gpu, analysis, report, reproduction)
 ├── tests/         pytest suite, including the leakage checks
 ├── replication/   the replication package, data.tar.gz
-├── docs/          reproduction details, full pipeline, decision log
+├── docs/          reproduction details and full pipeline
 ├── slurm/         the job used for the GPU stage on the EPFL cluster
 └── Makefile, requirements.txt (analyses), requirements-notebook.txt (Jupyter), requirements-rebuild.txt (raw data)
 ```

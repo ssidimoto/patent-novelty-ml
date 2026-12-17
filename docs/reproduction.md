@@ -85,7 +85,7 @@ A few result files cannot be regenerated from the package, and the check lists t
 | `data_checks/label_yield.csv`, `data_checks/phase0_criteria.csv` | need the raw HUPD, office-action and PatEx files (`scripts/build_data/`) |
 | `robustness/r6b_val.csv` | R6-b needs the 1,024-dimensional PaECTER claim embeddings (55 MB, GPU stage) |
 | `gates/g2_ranks_train.parquet` | GPU stage output (`scripts/gpu/n1_coverage.py`). It is committed, and `gates/g2_gate_subsets.csv` is re-derived from it |
-| `data_checks/audit_claude.csv` | the label audit: five AI readers, who did not see our labels, read 50 office-action letters in the USPTO file wrappers (`docs/DECISIONS.md`, 2026-12-15) |
+| `data_checks/audit_claude.csv` | the label audit: five AI readers, who did not see our labels, read 50 office-action letters in the USPTO file wrappers (data section of the report) |
 
 ## Where each number of the report comes from
 
@@ -119,8 +119,7 @@ In the table, `test/` stands for `test_preregistered/used_in_report/`.
 ## The test run
 
 - **Before the test.** Every modelling choice was made on train and validation only. The validity gates G1–G3 were
-  decided on training data, and every decision is logged with its date in [`DECISIONS.md`](DECISIONS.md). The
-  analysis plan was then frozen in `PREREGISTRATION.md` (commit `d5f6bd2`): models, primary comparisons with Holm
+  decided on training data. The analysis plan was then frozen in `PREREGISTRATION.md` (commit `d5f6bd2`): models, primary comparisons with Holm
   correction, the +0.02 bar, subsets and hypotheses. The file was removed from the repository after the test run,
   because its file names are out of date. `run_info.json` records its SHA-256, so the frozen plan can still be
   checked: `git show d5f6bd2:PREREGISTRATION.md | shasum -a 256` gives `783ad756…`, the value in
@@ -134,8 +133,8 @@ In the table, `test/` stands for `test_preregistered/used_in_report/`.
   with the same settings, on the test labels shipped in the package. They write only into `reproduction/` or nothing
   at all. This re-executes the frozen analysis and changes no choice, so it is not a second test run.
 - **Post hoc analyses.** The group comparisons of Fig. 1 (each group added to M0 alone, rather than the cumulative
-  ladder) were added after the test run, for the report. They were declared in `DECISIONS.md` before they were run
-  (2026-12-16), and the report labels them post hoc. They reuse the labels saved by the test run.
+  ladder) were added after the test run, for the report. They were declared in commit `3b71e32` (2026-12-16) before
+  they were run, and the report labels them post hoc. They reuse the labels saved by the test run.
 - **Pre-registered but not discussed in the report.** The replication of Tan (2023) (H2:
   `results/test_preregistered/not_in_report/h2_tan_test.csv`, specification in `scripts/analysis/h2_tan.py`).
 - **Code changed since the test run.** The test-run code (`src/eval/test_run.py`, `src/models/`,
@@ -149,8 +148,6 @@ In the table, `test/` stands for `test_preregistered/used_in_report/`.
   literature notes, the long draft of the report, the exploratory first-action target (gate G1 = NO-GO). It remains
   in the git history up to commit `abbfebd`. The planning documents (research plan, team work plan, file schemas,
   audit protocol) remain in the history up to commit `27b3fc8`.
-- **Old names in the dated records.** `DECISIONS.md` is a dated record, so it keeps the names of its time
-  (`reports/`, `scripts/p2_*.py`, `PLAN.md`, …). Its introduction explains them.
 
 ## Privacy
 
