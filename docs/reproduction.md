@@ -20,16 +20,16 @@ The analyses read four processed tables: one row per application, labels, and tw
 `replication/data.tar.gz` (17 MB, built by `scripts/reproduction/make_replication_data.py`) contains the files below.
 `make data` extracts it.
 
-| File | Content |
-| --- | --- |
-| `data/processed/slice.parquet` | 26,810 applications: dates, IPC subclass, art unit, family, split, claim-1 text, form controls, examiner key |
-| `data/processed/labels.parquet` | train and validation labels (claim 1 at the first non-final rejection) |
-| `data/processed/features_classic.parquet` | R1 Fleming familiarity, R2 atypicality and peculiarity, R3 Arts et al. new words, N5 examiner and art-unit rates |
-| `data/processed/features_text.parquet` | R5 PaECTER similarity, N1 element coverage, N4 examiner-relative familiarity (outputs of the GPU stage) |
-| `data/processed/parts/oa_refs.parquet` | references the examiner cited in the first rejection (H5 recall) |
-| `data/processed/parts/n1_candidates.parquet` | our 50 retrieved documents per application (H5 recall) |
-| `data/test_labels/labels_test.parquet` | test labels, used only by `scripts/reproduction/reproduce_test.py` and the notebook |
-| `data/MANIFEST.sha256` | checksums, verified by `make data` |
+| File                                           | Content                                                                                                          |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `data/processed/slice.parquet`               | 26,810 applications: dates, IPC subclass, art unit, family, split, claim-1 text, form controls, examiner key     |
+| `data/processed/labels.parquet`              | train and validation labels (claim 1 at the first non-final rejection)                                           |
+| `data/processed/features_classic.parquet`    | R1 Fleming familiarity, R2 atypicality and peculiarity, R3 Arts et al. new words, N5 examiner and art-unit rates |
+| `data/processed/features_text.parquet`       | R5 PaECTER similarity, N1 element coverage, N4 examiner-relative familiarity (outputs of the GPU stage)          |
+| `data/processed/parts/oa_refs.parquet`       | references the examiner cited in the first rejection (H5 recall)                                                 |
+| `data/processed/parts/n1_candidates.parquet` | our 50 retrieved documents per application (H5 recall)                                                           |
+| `data/test_labels/labels_test.parquet`       | test labels, used only by `scripts/reproduction/reproduce_test.py` and the notebook                            |
+| `data/MANIFEST.sha256`                       | checksums, verified by `make data`                                                                             |
 
 `slice.parquet` differs from our full build in two ways:
 
@@ -42,33 +42,33 @@ The analyses read four processed tables: one row per application, labels, and tw
 
 `make help` lists them. Nothing is written into `results/`: re-runs go to `reproduction/`, which git ignores.
 
-| Target | What it runs | Time |
-| --- | --- | --- |
-| `make test` | `pytest`: labels, claim parser, families and split, every feature (no use of future data), metrics, bootstrap, the test-run guard, and the leakage checks on the real files | about 1 min |
-| `make table1` | the two post hoc runs behind Fig. 1 and the "Alone" column of Table I (validation and test) with 2,000 draws, then the exact check of their four files | about 3 min |
-| `make notebook` | `notebooks/check_test_results.ipynb`: retrains the models, scores the test set and checks every test-set number of the report against `results/` and the report's text (into `reproduction/notebook/`) | about 10 min |
-| `make -j4 quick` | every analysis below with 200 bootstrap draws, then `check_reproduction.py --quick` (point estimates only) | about 40 min |
-| `make -j4 reproduce` | every analysis below with the committed numbers of draws, then `check_reproduction.py` (everything) | about 1 h |
-| `make reproduce-test` | the test run, re-executed into `reproduction/results/test_preregistered/`, then the check of its 9 files (see [The test run](#the-test-run)) | about 1 h |
-| `make check` | `check_reproduction.py` on `reproduction/results/` (after `reproduce` and/or `reproduce-test`) | seconds |
-| `make tables` | regenerates `report/generated/` and `report/figures/` from `results/`; afterwards `git status report/` should show no change | seconds |
-| `make report` | builds `report/report.pdf` (needs LaTeX; or upload `report/` to Overleaf and compile `report.tex`) | seconds |
+| Target                  | What it runs                                                                                                                                                                                                 | Time         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| `make test`           | `pytest`: labels, claim parser, families and split, every feature (no use of future data), metrics, bootstrap, the test-run guard, and the leakage checks on the real files                                | about 1 min  |
+| `make table1`         | the two post hoc runs behind Fig. 1 and the "Alone" column of Table I (validation and test) with 2,000 draws, then the exact check of their four files                                                       | about 3 min  |
+| `make notebook`       | `notebooks/check_test_results.ipynb`: retrains the models, scores the test set and checks every test-set number of the report against `results/` and the report's text (into `reproduction/notebook/`) | about 10 min |
+| `make -j4 quick`      | every analysis below with 200 bootstrap draws, then `check_reproduction.py --quick` (point estimates only)                                                                                                 | about 40 min |
+| `make -j4 reproduce`  | every analysis below with the committed numbers of draws, then `check_reproduction.py` (everything)                                                                                                        | about 1 h    |
+| `make reproduce-test` | the test run, re-executed into `reproduction/results/test_preregistered/`, then the check of its 9 files (see [The test run](#the-test-run))                                                                | about 1 h    |
+| `make check`          | `check_reproduction.py` on `reproduction/results/` (after `reproduce` and/or `reproduce-test`)                                                                                                       | seconds      |
+| `make tables`         | regenerates `report/generated/` and `report/figures/` from `results/`; afterwards `git status report/` should show no change                                                                         | seconds      |
+| `make report`         | builds `report/report.pdf` (needs LaTeX; or upload `report/` to Overleaf and compile `report.tex`)                                                                                                     | seconds      |
 
 Times are for 16 cores, except the notebook (one core of a laptop).
 
 The analyses that `quick` and `reproduce` run are below. Each is one make target, so `-j` runs them in parallel.
 
-| Make target | Script (in `scripts/analysis/`) | Result files (in `results/`) |
-| --- | --- | --- |
-| `rehearsal` | `rehearse_test_run.py` | `validation_rehearsal/`: the test-run code fit on train and scored on validation |
-| `posthoc-val` | `posthoc_groups.py --split val` | `posthoc_groups/*_val.csv` (Fig. 1, validation) |
-| `posthoc-test` | `posthoc_groups.py --split test` | `posthoc_groups/*_test.csv` (Fig. 1 and the "Alone" column of Table I; labels from the frozen test-run predictions) |
-| `lgbm` | `ladder.py --model lgbm --no-text` | `robustness/comparisons_val_core_lgbm.csv` (LightGBM check) |
-| `robustness` | `robustness.py` | `robustness/robustness_val.csv`, `robustness/robustness_comparisons_val.csv` (Table II, validation block) |
-| `variance` | `variance.py` | `robustness/variance_shares_trainval.csv` (Fig. 2b) |
-| `hypotheses` | `hypotheses.py` | `hypotheses/` (H1, H5) |
-| `g3` | `g3_r6b.py` | `gates/g3_gate_train.csv` (check of examiner familiarity, gate G3) |
-| `g2` | `g2_subsets.py` | `gates/g2_gate_subsets.csv` (check of element coverage, gate G2) |
+| Make target      | Script (in `scripts/analysis/`)    | Result files (in `results/`)                                                                                        |
+| ---------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `rehearsal`    | `rehearse_test_run.py`             | `validation_rehearsal/`: the test-run code fit on train and scored on validation                                    |
+| `posthoc-val`  | `posthoc_groups.py --split val`    | `posthoc_groups/*_val.csv` (Fig. 1, validation)                                                                     |
+| `posthoc-test` | `posthoc_groups.py --split test`   | `posthoc_groups/*_test.csv` (Fig. 1 and the "Alone" column of Table I; labels from the frozen test-run predictions) |
+| `lgbm`         | `ladder.py --model lgbm --no-text` | `robustness/comparisons_val_core_lgbm.csv` (LightGBM check)                                                         |
+| `robustness`   | `robustness.py`                    | `robustness/robustness_val.csv`, `robustness/robustness_comparisons_val.csv` (Table II, validation block)         |
+| `variance`     | `variance.py`                      | `robustness/variance_shares_trainval.csv` (Fig. 2b)                                                                 |
+| `hypotheses`   | `hypotheses.py`                    | `hypotheses/` (H1, H5)                                                                                              |
+| `g3`           | `g3_r6b.py`                        | `gates/g3_gate_train.csv` (check of examiner familiarity, gate G3)                                                  |
+| `g2`           | `g2_subsets.py`                    | `gates/g2_gate_subsets.csv` (check of element coverage, gate G2)                                                    |
 
 ## What the check compares
 
@@ -80,12 +80,12 @@ recorded an error and that the per-application predictions agree.
 
 A few result files cannot be regenerated from the package, and the check lists them:
 
-| File (in `results/`) | Why it is not regenerated |
-| --- | --- |
-| `data_checks/label_yield.csv`, `data_checks/phase0_criteria.csv` | need the raw HUPD, office-action and PatEx files (`scripts/build_data/`) |
-| `robustness/r6b_val.csv` | R6-b needs the 1,024-dimensional PaECTER claim embeddings (55 MB, GPU stage) |
-| `gates/g2_ranks_train.parquet` | GPU stage output (`scripts/gpu/n1_coverage.py`). It is committed, and `gates/g2_gate_subsets.csv` is re-derived from it |
-| `data_checks/audit_claude.csv` | the label audit: five AI readers, who did not see our labels, read 50 office-action letters in the USPTO file wrappers (data section of the report) |
+| File (in `results/`)                                               | Why it is not regenerated                                                                                                                           |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data_checks/label_yield.csv`, `data_checks/phase0_criteria.csv` | need the raw HUPD, office-action and PatEx files (`scripts/build_data/`)                                                                          |
+| `robustness/r6b_val.csv`                                           | R6-b needs the 1,024-dimensional PaECTER claim embeddings (55 MB, GPU stage)                                                                        |
+| `gates/g2_ranks_train.parquet`                                     | GPU stage output (`scripts/gpu/n1_coverage.py`). It is committed, and `gates/g2_gate_subsets.csv` is re-derived from it                         |
+| `data_checks/audit_claude.csv`                                     | the label audit: five AI readers, who did not see our labels, read 50 office-action letters in the USPTO file wrappers (data section of the report) |
 
 ## Where each number of the report comes from
 
@@ -102,19 +102,19 @@ rejections), both in the full build only. Two scripts turn the result files into
 
 In the table, `test/` stands for `test_preregistered/used_in_report/`.
 
-| In the report | Result file(s) in `results/` | Produced by |
-| --- | --- | --- |
-| Abstract, Table I (the ladder: AUROC, steps) | `test/{metrics,comparisons}_test.csv`, `validation_rehearsal/…_val.csv` | `run_test.py` (once), `rehearse_test_run.py` |
-| Fig. 1, "Alone" column of Table I (groups vs M0) | `posthoc_groups/{metrics,comparisons}_{val,test}.csv` | `posthoc_groups.py` |
-| Checks of coverage and familiarity (gates G2, G3) | `gates/g2_gate_subsets.csv`, `gates/g3_gate_train.csv` | `g2_subsets.py`, `g3_r6b.py` |
-| Table II (robustness) | `test/comparisons_test.csv` (subsets), `robustness/robustness*_val.csv` | `run_test.py`, `robustness.py` |
-| Fig. 2 (H6 gains, variance shares) | `validation_rehearsal/h6_*`, `test/h6_*`, `robustness/variance_shares_trainval.csv` | `rehearse_test_run.py`, `run_test.py`, `variance.py` |
-| H1 joint logit, multi-reference A2 | `hypotheses/hypotheses_h1_*_train.csv`, `hypotheses/hypotheses_prediction_deltas_val.csv` | `hypotheses.py` |
-| Retrieval recall (47–52%, top 50) | `hypotheses/hypotheses_h5_recall.csv` | `hypotheses.py` |
-| LightGBM check | `robustness/comparisons_val_core_lgbm.csv` | `ladder.py --model lgbm --no-text` |
-| PaECTER + logistic regression (R6-b) | `robustness/r6b_val.csv` | `g3_r6b.py` (with embeddings) |
-| Data section: yield, Phase-0 rule, audit | `data_checks/` | `build_slice_labels.py`, `build_data_checks.py`, audit |
-| Calibration (Brier, log-loss), subsets, multi-reference target | `test/metrics_test.csv`, `test/comparisons_test.csv` | `run_test.py` |
+| In the report                                                  | Result file(s) in `results/`                                                                | Produced by                                                |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Abstract, Table I (the ladder: AUROC, steps)                   | `test/{metrics,comparisons}_test.csv`, `validation_rehearsal/…_val.csv`                  | `run_test.py` (once), `rehearse_test_run.py`           |
+| Fig. 1, "Alone" column of Table I (groups vs M0)               | `posthoc_groups/{metrics,comparisons}_{val,test}.csv`                                       | `posthoc_groups.py`                                      |
+| Checks of coverage and familiarity (gates G2, G3)              | `gates/g2_gate_subsets.csv`, `gates/g3_gate_train.csv`                                    | `g2_subsets.py`, `g3_r6b.py`                           |
+| Table II (robustness)                                          | `test/comparisons_test.csv` (subsets), `robustness/robustness*_val.csv`                   | `run_test.py`, `robustness.py`                         |
+| Fig. 2 (H6 gains, variance shares)                             | `validation_rehearsal/h6_*`, `test/h6_*`, `robustness/variance_shares_trainval.csv`     | `rehearse_test_run.py`, `run_test.py`, `variance.py` |
+| H1 joint logit, multi-reference A2                             | `hypotheses/hypotheses_h1_*_train.csv`, `hypotheses/hypotheses_prediction_deltas_val.csv` | `hypotheses.py`                                          |
+| Retrieval recall (47–52%, top 50)                             | `hypotheses/hypotheses_h5_recall.csv`                                                       | `hypotheses.py`                                          |
+| LightGBM check                                                 | `robustness/comparisons_val_core_lgbm.csv`                                                  | `ladder.py --model lgbm --no-text`                       |
+| PaECTER + logistic regression (R6-b)                           | `robustness/r6b_val.csv`                                                                    | `g3_r6b.py` (with embeddings)                            |
+| Data section: yield, Phase-0 rule, audit                       | `data_checks/`                                                                              | `build_slice_labels.py`, `build_data_checks.py`, audit |
+| Calibration (Brier, log-loss), subsets, multi-reference target | `test/metrics_test.csv`, `test/comparisons_test.csv`                                      | `run_test.py`                                            |
 
 ## The test run
 
@@ -153,4 +153,4 @@ In the table, `test/` stands for `test_preregistered/used_in_report/`.
 
 The replication package replaces examiner names by codes. This is pseudonymisation, not anonymisation: application
 numbers are public, so the examiner of an application can be looked up. The two per-application prediction files of
-the test run (`results/test_preregistered/`) still carry the examiner key as written by the frozen run.
+the test run (`results/test_preregistered/`) still carry the examiner names as written by the frozen run.

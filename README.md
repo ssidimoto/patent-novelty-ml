@@ -86,7 +86,7 @@ More details:
 
 The code names the measures R1–R6 and N1–N5, and the report's M6 is `M7` in the code. Appendix C of the report maps the names.
 
-## Data sources, licences and privacy
+## Data sources and licences
 
 | Source                                                                                             | Used for                                      | Licence / terms                                              |
 | -------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------ |
