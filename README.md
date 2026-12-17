@@ -2,10 +2,7 @@
 
 **EPFL CS-433 (Machine Learning), project 2. Anas Sidi Mohamed, Vijay Soucramanien, Nolan Pradervand.**
 
-US patent examiners reject a claim for lack of novelty in two ways: **§102** (anticipation: one earlier document
-discloses every element) or **§103** (obviousness: a predictable combination of known elements). We ask whether the
-novelty of an application's text predicts which of the two its first claim receives. The data are 19,912 US
-applications filed in 2011–2012 in medical devices (IPC A61B) and wireless networks (H04W) whose claim 1 was rejected under §102 or under §103 only. Every choice was made on train and validation, and the test set was evaluated once.
+Patent examiners may reject a claim on two grounds, under 35 U.S.C. **§102** and **§103**. Under **§102** the claim is anticipated by a single prior art reference disclosing all elements of the claim. Under **§103** the claim is obvious in view of the prior art. Here we investigate if, and to what extent, the novelty of an application's description affects which of these two rejections is first applied to claim 1. The sample consists of 19,912 applications filed in 2011 and 2012 in the fields of medical devices (IPC A61B) and wireless communications (H04W) which had claim 1 rejected under either **§102** or **§103**.
 
 The report is [`report/report.tex`](report/report.tex); `make report` builds the PDF.
 
@@ -71,7 +68,6 @@ More details:
   `PREREGISTRATION.md`, commit `d5f6bd2`. The test run recorded its SHA-256 in
   `results/test_preregistered/run_info.json`, and `git show d5f6bd2:PREREGISTRATION.md | shasum -a 256` gives the same value.
 - The test run (`scripts/analysis/run_test.py`, the only code that read the test labels) ran once, on 2026-12-15. Its outputs are in `results/test_preregistered/`.
-- The comparisons of each group of measures with M0 alone (Fig. 1) were added afterwards. They were declared before they were run, and the report labels them post hoc.
 
 ## Repository
 
@@ -85,7 +81,7 @@ More details:
 ├── replication/   the replication package, data.tar.gz
 ├── docs/          reproduction details and full pipeline
 ├── slurm/         the job used for the GPU stage on the EPFL cluster
-└── Makefile, requirements.txt (analyses), requirements-notebook.txt (Jupyter), requirements-rebuild.txt (raw data)
+└── LICENSE, Makefile, requirements.txt (analyses), requirements-notebook.txt (Jupyter), requirements-rebuild.txt (raw data)
 ```
 
 The code names the measures R1–R6 and N1–N5, and the report's M6 is `M7` in the code. Appendix C of the report maps the names.
@@ -100,6 +96,10 @@ The code names the measures R1–R6 and N1–N5, and the report's M6 is `M7` in 
 | Arts, Hou & Gomez (2021), Zenodo record 3515985                                                    | R3 new-word measures                          | see the Zenodo record; only derived features are shipped     |
 | PaECTER (`mpi-inno-comp/paecter`)                                                                | embeddings                                    | Apache 2.0                                                   |
 
-Examiners are identifiable in public USPTO data, and our strongest predictor is the examiner's past rejection rate. We therefore report examiner effects only as pooled gains and variance shares, never per examiner (see the ethics appendix of the report).
+Project license
 
-The replication package replaces examiner names by codes. This is pseudonymisation, not anonymisation: application numbers are public, so the examiner of an application can be looked up. The two per-application prediction files of the test run (`results/test_preregistered/`) still carry the examiner key as written by the frozen run.
+- **Code** (`src/`, `scripts/`, `tests/`, `notebooks/`, `slurm/`, `Makefile`): MIT, see [LICENSE](LICENSE).
+- **Report** (`report/`: text, tables and figures): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Data** (`replication/data.tar.gz` and `results/`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
+  the licence of HUPD, since they contain claim text and features derived from it. The sources keep their own terms
+  (table above).
