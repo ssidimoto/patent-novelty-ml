@@ -317,6 +317,7 @@ review, with the reviewer in place of the examiner.
 \bibliography{references}
 
 % Appendix: not counted in the 4-page limit.
+\raggedbottom
 \appendices
 \section{Ethical risk assessment}
 \label{sec:ethics}
@@ -347,11 +348,36 @@ We are responsible for the final manuscript, experimental results, and interpret
 
 \section{Repository codes}
 \label{sec:codes}
-The code and result files use other identifiers. Models M0--M5 have the same numbers; the report's M6 is M7 in the
-code, whose M6 is M0 plus the TF-IDF text score. Groups of measures: R0 (controls of M0), R1 (M1), R2--R3 (M2), R5
-(M3), N1 (M4), N4 (M5), N5 (M6), R6 (text classifiers: TF-IDF and PaECTER). The expectations stated in the
-introduction are H1 (coverage and the two doctrines), H4 (examiner familiarity) and H6 (the examiner and \sect{103});
-the checks of coverage and familiarity are the
-gates G2 and G3.
+The code, the result files and the pre-registration, written before the test run, name the models and measures
+differently. Models M0--M5 keep their numbers; the report's M6 is M7 in the code.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Report & Code & Measures added \\
+\midrule
+M0 & M0 = R0 & form of the application, fixed effects \\
+M1 & M1 = M0 + R1 & Fleming familiarity \\
+M2 & M2 = M1 + R2, R3 & atypicality, peculiarity, new words \\
+M3 & M3 = M2 + R5 & similarity to prior art \\
+M4 & M4 = M3 + N1 & element coverage \\
+M5 & M5 = M4 + N4 & examiner familiarity \\
+M6 & M7 = M5 + N5 & examiner history \\
+\midrule
+TF-IDF alone & R6-a & TF-IDF of claim~1 \\
+M0 + TF-IDF & M6 & \\
+M5 + TF-IDF & M6+M5 & \\
+PaECTER alone & R6-b & embedding of claim~1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The primary comparison ``M5 vs M0 when both include a TF-IDF score'' is therefore M6+M5 vs M6 in the code.
+The code's M2 and M4 also list R4 (backward similarity) and N2 (element atypicality), two optional measures that were
+not computed. The post hoc files name the group of M1 and M2 ``classic'' (R1--R3). The expectations stated in the
+introduction are H1 (coverage and the two doctrines), H4 (examiner familiarity) and H6 (the examiner and
+\sect{103}); the checks of coverage and familiarity are the gates G2 and G3.
 
 \end{document}
