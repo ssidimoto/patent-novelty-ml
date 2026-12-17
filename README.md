@@ -166,7 +166,8 @@ scripts turn the result files into LaTeX:
 
 - `scripts/report/make_ladder_numbers.py` writes `tex/generated/numbers.tex` (ladder macros from
   `validation_rehearsal/` and `test_preregistered/`) and `r6b.tex`.
-- `scripts/report/make_tables_figures.py` writes the tables, the two figures and `short_numbers.tex`.
+- `scripts/report/make_tables_figures.py` writes `short_numbers.tex`, the two tables (`tab_ladder.tex`,
+  `tab_robust.tex`) and the two figures.
 
 In the table, `test/` stands for `test_preregistered/used_in_report/`.
 
