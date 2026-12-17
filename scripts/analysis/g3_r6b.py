@@ -4,7 +4,7 @@ G3: out-of-fold (5-fold, grouped by family) predictions on training
 rows of the core target, from R0 + fixed effects + exam_n_set + exam_maxsim (own) versus the same with
 exam_maxsim_placebo (colleague, matched set size). GO if the own-examiner model beats the placebo model:
 paired ΔAUROC > 0 with the examiner-clustered 95% CI above 0. Validation rows are not used.
-R6-b: LR on the 768-d claim-1 embedding (C by grouped CV on train), AUROC on validation with an
+R6-b: LR on the 1024-d claim-1 embedding (C by grouped CV on train), AUROC on validation with an
 examiner-clustered CI; also writes out-of-fold / validation scores to parts/r6b_scores.parquet.
 Inputs: data/processed/features_text.parquet, data/processed/parts/focal_emb.npy + focal_emb.parquet (cluster).
 """

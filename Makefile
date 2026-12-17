@@ -1,5 +1,5 @@
 # Re-run the analyses of the report from the replication package and compare them with the committed results.
-# `make help` lists the targets. See README.md, section "Reproducing the results".
+# `make help` lists the targets. See docs/reproduction.md.
 #
 # Every re-run writes into reproduction/ (RESULTS_DIR), never into results/, which holds the committed results.
 

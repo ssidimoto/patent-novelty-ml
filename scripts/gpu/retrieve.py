@@ -66,7 +66,7 @@ def exclusions(sl: pd.DataFrame, root: Path) -> dict[str, set[str]]:
 
 def retrieve(sl, qv, corpus, cv, excl, dev, batch=256):
     """Returns R5 frame and candidate frame."""
-    C = torch.from_numpy(cv).to(dev)                                  # (N, 768) fp16
+    C = torch.from_numpy(cv).to(dev)                                  # (N, 1024) fp16
     pub = torch.from_numpy(days(corpus.pub_date)).to(dev)
     pos = {d: i for i, d in enumerate(corpus.doc_id)}
     fil = days(sl.filing_date)

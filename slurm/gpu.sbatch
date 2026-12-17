@@ -3,7 +3,7 @@
 # Submit from $PROJECT, the cluster folder that holds code/ (this repository), venv/, hf/ (Hugging Face cache) and logs/:
 #   export PROJECT=/scratch/<you>/patent
 #   cd $PROJECT && sbatch -J emb-focal slurm/gpu.sbatch scripts/gpu/embed.py --what focal --out $PROJECT/emb
-# The full sequence of jobs is in README.md ("Full pipeline", step 4). Never copy data/locked/ to the cluster.
+# The full sequence of jobs is in docs/pipeline.md (step 4). Never copy data/locked/ to the cluster.
 #SBATCH --account=cs-433
 #SBATCH --partition=mig24gb
 #SBATCH --gpus=1
