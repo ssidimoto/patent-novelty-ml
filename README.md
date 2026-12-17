@@ -9,7 +9,7 @@ first claim receives. The data are 26,810 US utility applications filed in 2011�
 wireless networks (H04W). For 19,912 of them, claim 1 was rejected under §102 or under §103 only, and this is our
 binary label. The analysis was pre-registered, and the held-out test set was evaluated once.
 
-The report is [`tex/report.tex`](tex/report.tex). This README explains how to check its numbers.
+The report is [`report/report.tex`](report/report.tex). This README explains how to check its numbers.
 
 **Contents**
 
@@ -62,7 +62,7 @@ git clone <this repository> && cd <repository folder>
 make setup     # .venv + pinned packages, about 1 min (PYTHON=python3.11 make setup to choose the interpreter)
 make data      # extracts replication/data.tar.gz (17 MB) into data/ and verifies the SHA-256 checksums
 make test      # unit tests and leakage checks, including the checks on the real data, about 1 min
-make table1    # re-runs Table I (validation and test, 2,000 draws) and checks it exactly, about 3 min
+make table1    # re-runs the group comparisons of Fig. 1 (validation and test, 2,000 draws) and checks them exactly, about 3 min
 ```
 
 `make table1` ends with a table that marks every result file PASS or FAIL against the committed one (see
@@ -113,13 +113,13 @@ We checked that both re-runs below reproduce the committed numbers on this packa
 | Target                | What it runs                                                                                                     | Time on 16 cores |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------- |
 | `make test`           | `pytest`: labels, claim parser, families and split, every feature (no use of future data), metrics, bootstrap, the test-run guard, and the leakage checks on the real files | about 1 min |
-| `make table1`         | the two post hoc runs behind Table I (validation and test) with 2,000 draws, then the exact check of their four files | about 3 min |
+| `make table1`         | the two post hoc runs behind Fig. 1 and the "Alone" column of Table I (validation and test) with 2,000 draws, then the exact check of their four files | about 3 min |
 | `make -j4 quick`      | every analysis below with 200 bootstrap draws, then `check_reproduction.py --quick` (point estimates only)       | about 40 min     |
 | `make -j4 reproduce`  | every analysis below with the committed numbers of draws, then `check_reproduction.py` (everything)            | about 1 h        |
 | `make reproduce-test` | the pre-registered test run, re-executed into `reproduction/results/test_preregistered/`, then the check of its 9 files (see [Pre-registration](#pre-registration-test-set-and-post-hoc-analyses)) | about 1 h |
 | `make check`          | `check_reproduction.py` on `reproduction/results/` (after `reproduce` and/or `reproduce-test`)                 | seconds          |
-| `make tables`         | regenerates `tex/generated/` and `tex/figures/` from `results/`; afterwards `git status tex/` should show no change | seconds     |
-| `make report`         | builds `tex/report.pdf` (needs LaTeX; or upload `tex/` to Overleaf and compile `report.tex`)                    | seconds          |
+| `make tables`         | regenerates `report/generated/` and `report/figures/` from `results/`; afterwards `git status report/` should show no change | seconds     |
+| `make report`         | builds `report/report.pdf` (needs LaTeX; or upload `report/` to Overleaf and compile `report.tex`)                    | seconds          |
 
 The analyses that `quick` and `reproduce` run are below. Each is one make target, so `-j` runs them in parallel.
 
@@ -129,7 +129,7 @@ The analyses that `quick` and `reproduce` run are below. Each is one make target
 | `posthoc-val`  | `posthoc_groups.py --split val`  | `posthoc_groups/*_val.csv` (Table I, validation)                                    |
 | `posthoc-test` | `posthoc_groups.py --split test` | `posthoc_groups/*_test.csv` (Table I, test; labels from the frozen test-run predictions) |
 | `lgbm`         | `ladder.py --model lgbm --no-text` | `robustness/comparisons_val_core_lgbm.csv` (LightGBM check)                       |
-| `robustness`   | `robustness.py`                  | `robustness/robustness_val.csv`, `robustness/robustness_comparisons_val.csv` (Table III, validation block) |
+| `robustness`   | `robustness.py`                  | `robustness/robustness_val.csv`, `robustness/robustness_comparisons_val.csv` (Table II, validation block) |
 | `variance`     | `variance.py`                    | `robustness/variance_shares_trainval.csv` (Fig. 2b)                                 |
 | `hypotheses`   | `hypotheses.py`                  | `hypotheses/` (H1, H5)                                                              |
 | `g3`           | `g3_r6b.py`                      | `gates/g3_gate_train.csv` (gate G3, Table II)                                       |
@@ -164,7 +164,7 @@ and the 550,771 non-final rejections in the examiner history (`eval_only/examine
 412,989 of them that are first rejections), both in the full build only. Two
 scripts turn the result files into LaTeX:
 
-- `scripts/report/make_ladder_numbers.py` writes `tex/generated/numbers.tex` (ladder macros from
+- `scripts/report/make_ladder_numbers.py` writes `report/generated/numbers.tex` (ladder macros from
   `validation_rehearsal/` and `test_preregistered/`) and `r6b.tex`.
 - `scripts/report/make_tables_figures.py` writes `short_numbers.tex`, the two tables (`tab_ladder.tex`,
   `tab_robust.tex`) and the two figures.
@@ -173,10 +173,10 @@ In the table, `test/` stands for `test_preregistered/used_in_report/`.
 
 | In the report                                    | Result file(s) in `results/`                                                  | Produced by |
 | ------------------------------------------------ | ----------------------------------------------------------------------------- | ----------- |
-| Abstract, ladder numbers (`\t…`, `\v…` macros)   | `test/{metrics,comparisons}_test.csv`, `validation_rehearsal/…_val.csv`       | `run_test.py` (once), `rehearse_test_run.py` |
-| Table I, Fig. 1 (groups vs M0)                   | `posthoc_groups/{metrics,comparisons}_{val,test}.csv`                         | `posthoc_groups.py` |
-| Table II (gates G2, G3)                          | `gates/g2_gate_subsets.csv`, `gates/g3_gate_train.csv`                        | `g2_subsets.py`, `g3_r6b.py` |
-| Table III (robustness)                           | `test/comparisons_test.csv` (subsets), `robustness/robustness*_val.csv`       | `run_test.py`, `robustness.py` |
+| Abstract, Table I (the ladder: AUROC, steps)     | `test/{metrics,comparisons}_test.csv`, `validation_rehearsal/…_val.csv`       | `run_test.py` (once), `rehearse_test_run.py` |
+| Fig. 1, "Alone" column of Table I (groups vs M0) | `posthoc_groups/{metrics,comparisons}_{val,test}.csv`                         | `posthoc_groups.py` |
+| Checks of coverage and familiarity (gates G2, G3) | `gates/g2_gate_subsets.csv`, `gates/g3_gate_train.csv`                       | `g2_subsets.py`, `g3_r6b.py` |
+| Table II (robustness)                            | `test/comparisons_test.csv` (subsets), `robustness/robustness*_val.csv`       | `run_test.py`, `robustness.py` |
 | Fig. 2 (H6 gains, variance shares)               | `validation_rehearsal/h6_*`, `test/h6_*`, `robustness/variance_shares_trainval.csv` | `rehearse_test_run.py`, `run_test.py`, `variance.py` |
 | H1 joint logit, multi-reference A2               | `hypotheses/hypotheses_h1_*_train.csv`, `hypotheses/hypotheses_prediction_deltas_val.csv` | `hypotheses.py` |
 | Retrieval recall (47–52%, top 50)                | `hypotheses/hypotheses_h5_recall.csv`                                         | `hypotheses.py` |
@@ -209,16 +209,16 @@ In the table, `test/` stands for `test_preregistered/used_in_report/`.
 ├── tests/                    pytest suite
 ├── results/                  committed results, one folder per part of the report
 │   ├── test_preregistered/   the single pre-registered test run (frozen; run_info.json, STARTED.json)
-│   │   ├── used_in_report/   metrics, comparisons, H6 gains, core predictions (test labels for Table I)
+│   │   ├── used_in_report/   metrics, comparisons, H6 gains, core predictions (test labels for Fig. 1)
 │   │   └── not_in_report/    pre-registered outputs the report does not discuss: H2 (Tan), fitted
 │   │                         coefficients, multi-reference predictions, figures
 │   ├── validation_rehearsal/ the same code run train → validation (the \v… numbers)
-│   ├── posthoc_groups/       declared post hoc group comparisons (Table I, Fig. 1)
-│   ├── gates/                validity gates G2 and G3 on training data (Table II)
-│   ├── robustness/           robustness variants, LightGBM, R6-b, variance shares (Table III, Fig. 2b)
+│   ├── posthoc_groups/       declared post hoc group comparisons (Fig. 1, "Alone" column of Table I)
+│   ├── gates/                validity gates G2 and G3 on training data (Results text)
+│   ├── robustness/           robustness variants, LightGBM, R6-b, variance shares (Table II, Fig. 2b)
 │   ├── hypotheses/           H1 and H5 (numbers in the text)
 │   └── data_checks/          label yield, Phase-0 rule, label audit (data section)
-└── tex/                      the report: report.tex, references.bib, generated/ (tables and macros), figures/
+└── report/                   the report: report.tex, references.bib, generated/ (tables and macros), figures/
 ```
 
 Scripts, one folder per stage:

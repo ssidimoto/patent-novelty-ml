@@ -1,10 +1,10 @@
-"""Tables, macros and figures for tex/report.tex, generated from the result files (no number typed by hand).
+"""Tables, macros and figures for report/report.tex, generated from the result files (no number typed by hand).
 
   .venv/bin/python scripts/report/make_tables_figures.py
 
 Reads results/: posthoc_groups/ (Fig. 1 and the 'alone' column of Table I), test_preregistered/used_in_report/
 (Table I, Table II), robustness/ (Table II, Fig. 2b), gates/, hypotheses/, data_checks/ and validation_rehearsal/.
-Writes tex/generated/{short_numbers,tab_ladder,tab_robust}.tex and tex/figures/{groups_delta,examiner_h6}.png.
+Writes report/generated/{short_numbers,tab_ladder,tab_robust}.tex and report/figures/{groups_delta,examiner_h6}.png.
 
 The report numbers its ladder M0-M6. The repository codes differ in one place: the report's M6 (examiner history)
 is M7 in the code; the code's M6 is M0 plus a TF-IDF text score, which the report names in words.
@@ -23,8 +23,8 @@ import pandas as pd  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 REP = ROOT / "results"
 TEST = REP / "test_preregistered" / "used_in_report"   # files of the test run that the report uses
-GEN = ROOT / "tex" / "generated"
-FIG = ROOT / "tex" / "figures"
+GEN = ROOT / "report" / "generated"
+FIG = ROOT / "report" / "figures"
 PH = REP / "posthoc_groups"
 
 # comparison id in posthoc_groups/comparisons_*.csv -> (macro stem, label, figure label).
@@ -403,9 +403,9 @@ def fig_examiner():
 def main():
     global GEN, FIG
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tex-dir", default="tex", help="report folder to write into")
+    ap.add_argument("--report-dir", default="report", help="report folder to write into")
     a = ap.parse_args()
-    GEN, FIG = ROOT / a.tex_dir / "generated", ROOT / a.tex_dir / "figures"
+    GEN, FIG = ROOT / a.report_dir / "generated", ROOT / a.report_dir / "figures"
     comp = {}
     for split in ["val", "test"]:
         _, comp[split] = load(split)

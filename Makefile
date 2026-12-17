@@ -15,7 +15,7 @@ TABLE1_OUT ?= reproduction/table1
         rehearsal posthoc-val posthoc-test lgbm robustness variance hypotheses g3 g2
 
 help:  ## list the targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | awk -F'\t' '{printf "  make %-15s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | awk -F'\t' '{printf "  make %-15s %s\n", $$1, $$2}'
 
 setup:  ## create .venv and install the pinned packages (PYTHON=python3.11 to choose the interpreter)
 	@if [ -x $(PY) ]; then echo "$(VENV) already exists: left as is (delete it to rebuild)"; else \
@@ -30,7 +30,7 @@ data:  ## extract replication/data.tar.gz into data/ and verify the checksums
 test:  ## unit tests and leakage checks (about 1 min)
 	$(PY) -m pytest -q
 
-table1:  ## Table I of the report (groups vs M0, validation and test), 2,000 draws, exact check (about 3 min)
+table1:  ## Fig. 1 of the report (groups vs M0, validation and test), 2,000 draws, exact check (about 3 min)
 	$(MAKE) -j2 posthoc-val posthoc-test OUT=$(TABLE1_OUT) NB=2000
 	$(PY) scripts/reproduction/check_reproduction.py --reproduced $(TABLE1_OUT) --only posthoc_groups/
 
@@ -49,12 +49,12 @@ reproduce-test:  ## re-execute the pre-registered test run into reproduction/res
 check:  ## compare reproduction/results with results (after `make reproduce` and/or `make reproduce-test`)
 	$(PY) scripts/reproduction/check_reproduction.py --reproduced $(FULL_OUT)
 
-tables:  ## regenerate tex/generated/ and tex/figures/ from results/ (seconds); `git diff tex/` should be empty
+tables:  ## regenerate report/generated/ and report/figures/ from results/ (seconds); `git diff report/` should be empty
 	$(PY) scripts/report/make_ladder_numbers.py
 	$(PY) scripts/report/make_tables_figures.py
 
-report:  ## build tex/report.pdf (needs a LaTeX distribution with latexmk or pdflatex + bibtex)
-	$(MAKE) -C tex
+report:  ## build report/report.pdf (needs a LaTeX distribution with latexmk or pdflatex + bibtex)
+	$(MAKE) -C report
 
 # ---------------------------------------------------------------- one target per analysis, so `make -j4` runs them in parallel
 OUT    ?= $(FULL_OUT)

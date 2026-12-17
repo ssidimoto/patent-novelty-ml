@@ -1,10 +1,10 @@
-"""Number macros for tex/report.tex, generated from the result files (no number is typed by hand).
+"""Number macros for report/report.tex, generated from the result files (no number is typed by hand).
 
   python scripts/report/make_ladder_numbers.py [--test-dir results/test_preregistered --test-tag test]
 
 Reads results/validation_rehearsal/ (validation run of the test-run code), the test-run directory
 (used_in_report/ and run_info.json) and results/robustness/r6b_val.csv.
-Writes tex/generated/numbers.tex (\v... = validation, \t... = test) and tex/generated/r6b.tex.
+Writes report/generated/numbers.tex (\v... = validation, \t... = test) and report/generated/r6b.tex.
 scripts/report/make_tables_figures.py reads numbers.tex and writes the tables, figures and the remaining macros.
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 REP = ROOT / "results"
-GEN = ROOT / "tex" / "generated"
+GEN = ROOT / "report" / "generated"
 
 PRIMARY = ["M2 vs M0", "M3 vs M2", "M6+M5 vs M6", "M7 vs M5"]
 
